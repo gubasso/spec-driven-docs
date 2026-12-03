@@ -12,7 +12,7 @@
       # and nothing else in this repository names an rk version. The
       # `exobrain outdated` line of .envrc warns about a newer release, and
       # the operator moves the pin with `flake-edit update release-kit`.
-      url = "github:gubasso/release-kit/v0.11.0";
+      url = "github:gubasso/release-kit/v0.12.4";
       inputs = {
         # A deliberate deal, not a tidy-up: with follows, rk rebuilds against
         # this repository's nixpkgs rather than the revision it tested
