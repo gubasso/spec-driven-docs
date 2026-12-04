@@ -1,6 +1,6 @@
 {
   "schema_version": 12,
-  "rk_version": "0.11.0",
+  "rk_version": "0.12.4",
   "origin": "init",
   "landed_at": "2026-09-02T20:44:07Z",
   "profile": {
@@ -67,7 +67,7 @@
     {
       "destination": ".agents/skills/rk-setup/SKILL.md",
       "kind": "rendered",
-      "sha256": "e34f802c48632456844e6bfd8d98975d2a807253957d48d1fa321fc94c3a9b1e"
+      "sha256": "061f7cb32b725654c82438403e765e0b4ffe2ba4086629d5191efe11feae6f82"
     },
     {
       "destination": ".agents/skills/rk-setup/references/adopt.md",
@@ -82,7 +82,7 @@
     {
       "destination": ".agents/skills/rk-setup/references/forge-settings.md",
       "kind": "rendered",
-      "sha256": "faf9476b3179f241cbd8d3b24df726be711484b6356bf63e5f1fb7c9963c8ace"
+      "sha256": "376b4454cb9dc266b05bf440dbe339544776b62393efe3b3fc17685218669d12"
     },
     {
       "destination": ".agents/skills/rk-setup/references/land.md",
@@ -162,7 +162,7 @@
     {
       "destination": ".claude/skills/rk-setup/SKILL.md",
       "kind": "rendered",
-      "sha256": "e34f802c48632456844e6bfd8d98975d2a807253957d48d1fa321fc94c3a9b1e"
+      "sha256": "061f7cb32b725654c82438403e765e0b4ffe2ba4086629d5191efe11feae6f82"
     },
     {
       "destination": ".claude/skills/rk-setup/references/adopt.md",
@@ -177,7 +177,7 @@
     {
       "destination": ".claude/skills/rk-setup/references/forge-settings.md",
       "kind": "rendered",
-      "sha256": "faf9476b3179f241cbd8d3b24df726be711484b6356bf63e5f1fb7c9963c8ace"
+      "sha256": "376b4454cb9dc266b05bf440dbe339544776b62393efe3b3fc17685218669d12"
     },
     {
       "destination": ".claude/skills/rk-setup/references/land.md",
@@ -227,12 +227,12 @@
     {
       "destination": ".github/workflows/pr-title.yml",
       "kind": "rendered",
-      "sha256": "0ee43c01d0036757935e4398d4c793b925ce37cbdef78baee48a8d7f0bd7146e"
+      "sha256": "5ac13447d4301cd8a1fade255456ab2f8f4c5102a3ee032de4aa41eafddde2ef"
     },
     {
       "destination": ".github/workflows/release-plz.yml",
       "kind": "rendered",
-      "sha256": "2f647e73ae578a936ef3c2e374a17af2cf1b49a4d0bb7873d897aa9ecbcae6c8"
+      "sha256": "f44245269d76074e700c793c2d634146b77977dac68f1ea91d0b815a2034e3db"
     },
     {
       "destination": ".pre-commit-config.yaml",
