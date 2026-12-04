@@ -2,7 +2,9 @@ schema_version: 1
 tracked:
   - id: pre-commit-hooks
     path: .pre-commit-config.yaml
-    last_checked: 2026-11-02
+    # markdownlint-cli2 v0.24.2 is out. The bump waits until the agent
+    # gateway serves tag and clone reads, so prek can fetch it.
+    last_checked: 2026-12-03
     cadence_days: 30
     why: hook release tags change independently
     revalidate:

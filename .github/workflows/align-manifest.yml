@@ -19,6 +19,9 @@ jobs:
   align:
     if: github.repository_owner == 'gubasso'
     runs-on: ubuntu-latest
+    # The release bot secrets live in the release environment, whose
+    # deployment policy admits the release request branches.
+    environment: "release"
     permissions:
       contents: read
     # The bot's branch rewrite and this job's own alignment push arrive close
