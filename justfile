@@ -37,9 +37,10 @@ manifest:
     cargo run -q -- self-manifest
 
 # Install into a scratch repository and verify it, end to end, with the real
-# binary.
+# binary. The state root is a scratch folder too, so the run takes no lock
+# in the real state of the host and works where that folder is read-only.
 build:
-    set -eu; d=$(mktemp -d); trap 'rm -rf "$d"' EXIT; mkdir -p "$d/.git"; cargo run -q -- init --target "$d" --profile knowledge-base --apply >/dev/null; cargo run -q -- verify --target "$d"
+    set -eu; d=$(mktemp -d); s=$(mktemp -d); trap 'rm -rf "$d" "$s"' EXIT; export XDG_STATE_HOME="$s"; mkdir -p "$d/.git"; cargo run -q -- init --target "$d" --profile knowledge-base --apply >/dev/null; cargo run -q -- verify --target "$d"
 
 check: lint lint-push
 
