@@ -1,6 +1,6 @@
 {
   "schema_version": 12,
-  "rk_version": "0.12.6",
+  "rk_version": "0.12.7",
   "origin": "init",
   "landed_at": "2026-09-02T20:44:07Z",
   "profile": {
@@ -232,7 +232,7 @@
     {
       "destination": ".github/workflows/release-plz.yml",
       "kind": "rendered",
-      "sha256": "a96beef08d3a6e48f27ce5fa71f327b677d65c9fd5ce8e892fdde18c741ef9d6"
+      "sha256": "b007a9ce3f311408ab8324f60e4ef4dce7498ace56d6f95870bfcc6ae6b03996"
     },
     {
       "destination": ".pre-commit-config.yaml",
