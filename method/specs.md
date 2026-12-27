@@ -95,6 +95,8 @@ _docs/specs/
 
 The directory is not a second home for documentation. The test is whether the artifact has a reader who arrives without the spec: a pricing table, a diagnostics matrix, or a field list has one, and belongs in reference. A JSON Schema a verification command runs against, a fixture that command consumes, or a golden file it compares to has no independent reader. Such an artifact has no reader-need zone at all. Those are what the directory is for.
 
+An interface contract is the companion that states what a user or a script parses from the domain: its commands and flags, exit codes, file formats, configuration keys, environment variables, machine output, and error codes. It sits at `SPEC-<domain>/interface-contract.md`. Each entry names the rule of the spec that it serves, and the verification command of that rule compares the program against the entry. A reader who arrives without the spec meets the same surface in reference, written for that reader. `sdd template interface-contract` prints the shape.
+
 An artifact a reader is expected to copy and run is neither. It ships beside whatever explains it, as product content rather than metadata about the project.
 
 The companion directory is not loaded with the spec. A requirement names the artifact it depends on, usually in its `Verify:` line, and the file is read when that command runs.

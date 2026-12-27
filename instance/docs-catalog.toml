@@ -483,6 +483,14 @@ aliases = ["new guide"]
 target = { document = { shelf = "template", name = "guide" } }
 
 [[topic]]
+id = "template-interface-contract"
+title = "Interface contract template"
+summary = "A spec companion that states every interface a script parses, each entry tied to its rule."
+kind = "template"
+aliases = ["interface contract", "public interface"]
+target = { document = { shelf = "template", name = "interface-contract" } }
+
+[[topic]]
 id = "template-known-issue"
 title = "Known-issue template"
 summary = "A known-issue record with both state axes and its retirement condition."
