@@ -281,6 +281,16 @@ mod tests {
         assert!(cited_cases("KI- alone").next().is_none());
     }
 
+    /// A sandbox puts a device at a protected path while a command runs.
+    /// The gate reads no such placeholder, so it neither fails on the
+    /// refused read nor reports it.
+    #[test]
+    fn a_sandbox_placeholder_at_a_protected_path_is_skipped() {
+        let dir = tree(&[("src/client.rs", "// KI-vendor-replays\n"), RECORD]);
+        std::os::unix::fs::symlink("/dev/null", dir.path().join(".bash_profile")).unwrap();
+        assert!(run_in(&dir).is_empty());
+    }
+
     #[test]
     fn a_binary_file_is_skipped() {
         let dir = tempfile::tempdir().unwrap();

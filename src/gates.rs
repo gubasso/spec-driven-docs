@@ -746,6 +746,18 @@ fn pruner(root: &Utf8Path) -> ignore::overrides::Override {
         .unwrap_or_else(|_| ignore::overrides::Override::empty())
 }
 
+/// Whether `path` is a regular file, judged by `lstat` rather than by the
+/// type the directory listing reports.
+///
+/// The two disagree at a mount point. A sandbox that mounts a device over
+/// a protected path, such as `/dev/null` over `.bash_profile`, leaves the
+/// listing reporting the empty file beneath it, while a read reaches the
+/// device and is refused. `lstat` reports the device. A link is not a
+/// regular file either, so the walk follows none.
+fn is_regular_file(path: &std::path::Path) -> bool {
+    std::fs::symlink_metadata(path).is_ok_and(|meta| meta.is_file())
+}
+
 /// Walk the repository and yield every file as a `./`-prefixed
 /// repository-relative path in sorted order.
 ///
@@ -754,6 +766,8 @@ fn pruner(root: &Utf8Path) -> ignore::overrides::Override {
 /// the user's global excludes file, and ignore files above the repository
 /// root are all disabled, because a gate whose answer depends on whose
 /// checkout it runs in is not a gate.
+///
+/// It yields only regular files, judged by [`is_regular_file`].
 #[must_use]
 pub fn walk_files(ctx: &GateCtx) -> Vec<Utf8PathBuf> {
     let root = ctx.repo_root.as_std_path();
@@ -769,7 +783,7 @@ pub fn walk_files(ctx: &GateCtx) -> Vec<Utf8PathBuf> {
         .overrides(pruner(&ctx.repo_root))
         .build()
         .filter_map(Result::ok)
-        .filter(|entry| entry.file_type().is_some_and(|kind| kind.is_file()))
+        .filter(|entry| is_regular_file(entry.path()))
         .filter_map(|entry| {
             let relative = entry.path().strip_prefix(root).ok()?.to_str()?;
             Some(Utf8PathBuf::from(format!("./{relative}")))
@@ -893,6 +907,24 @@ mod tests {
         ]);
         let files = walked(&dir);
         assert_eq!(files, vec!["./src/main.rs".to_string()]);
+    }
+
+    /// A device is no file a gate reads, whatever the listing says.
+    #[test]
+    fn a_device_is_not_a_regular_file() {
+        assert!(!is_regular_file(std::path::Path::new("/dev/null")));
+        let dir = tree(&[("kept.md", "x\n")]);
+        assert!(is_regular_file(&dir.path().join("kept.md")));
+    }
+
+    /// The placeholder a sandbox leaves at a protected path stays out of
+    /// the walk.
+    #[test]
+    fn walk_files_skips_a_placeholder_at_a_protected_path() {
+        let dir = tree(&[("kept.md", "x\n")]);
+        std::os::unix::fs::symlink("/dev/null", dir.path().join(".bash_profile"))
+            .expect("the placeholder is linked");
+        assert_eq!(walked(&dir), vec!["./kept.md".to_string()]);
     }
 
     #[test]
