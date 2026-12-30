@@ -95,6 +95,8 @@ comm -13 /tmp/agreed /tmp/cited
 
 What that prints is a rule ID cited in code that no spec defines: a fabricated citation, and the check that makes citing worth anything. The inverse, `comm -23`, prints the agreed rules no code cites, computed from two record sets and stored in neither.
 
+`sdd coverage` derives both answers in one read. It counts a rule as covered only where a `VERIFIES` marker cites it, because code that satisfies a rule does not prove it. It leaves out the rules that sdd ships and the rules that a reviewer confirms. [Acceptance Tests](./acceptance-tests.md) covers the tests that close the list.
+
 - A project MUST NOT maintain a stored coverage artifact.
 
 A traceability matrix or a coverage index restates what the greps derive. Each is the filesystem-index shape [Model](./model.md) forbids. It is a copy kept because the records exist, and it drifts on the next change to either side.

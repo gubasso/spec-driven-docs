@@ -52,7 +52,7 @@
     },
     {
       "path": "_docs/specs/SPEC-setup.md",
-      "sha256": "8accab20a25ef401fd280042807d86933f8860106801dcbc2a031ec1deb00a55"
+      "sha256": "11f093f0ac9f2c90085e66378be95cb6b78fe4223988827989e0903df1a60988"
     },
     {
       "path": "_docs/specs/SPEC-skill-format.md",
@@ -60,7 +60,7 @@
     },
     {
       "path": "_docs/specs/SPEC-spec-to-code.md",
-      "sha256": "bce4a01bbf5c65b661c8b7e413ff6d101f7457470db0aac2b25e8039d31bf8b4"
+      "sha256": "31c5cd139ffb8d50a3833d6bc83b87962b59a2866485ba11455f8793e27a6592"
     },
     {
       "path": "_docs/specs/SPEC-staging.md",
@@ -136,7 +136,7 @@
     },
     {
       "path": "instance/docs-catalog.toml",
-      "sha256": "b3378ce7f1632554cfdd793dea212c2f3c53dd647b841ac07ec2e4f6aad446f1"
+      "sha256": "4cdf29e69568966724105def1bb3a8fe3807d3770c67383fb5d3b018b4c62cdb"
     },
     {
       "path": "instance/manifest.schema.json",
@@ -184,7 +184,7 @@
     },
     {
       "path": "instance/payload/_docs/specs/SPEC-spec-to-code.md",
-      "sha256": "bce4a01bbf5c65b661c8b7e413ff6d101f7457470db0aac2b25e8039d31bf8b4"
+      "sha256": "31c5cd139ffb8d50a3833d6bc83b87962b59a2866485ba11455f8793e27a6592"
     },
     {
       "path": "instance/payload/_docs/specs/SPEC-tracking/tracking.schema.json",
@@ -220,11 +220,15 @@
     },
     {
       "path": "method/AGENTS.md",
-      "sha256": "f4fa1a08ac1a0ab63c4c2611a64853af3fb406a095b2547995de1745dec2ce69"
+      "sha256": "91d41f19f988134bc491c0a1f44a03019732d7b3116726385e97567f5df92e5b"
     },
     {
       "path": "method/README.md",
-      "sha256": "4b110c1a21257131c4a297033e7859168912b58be67b726b14f6ffdf272004d6"
+      "sha256": "3b88ffac00ae00f1ed855afb1b039cfe2a5f208ecefb05ea4645fb9eae3afe30"
+    },
+    {
+      "path": "method/acceptance-tests.md",
+      "sha256": "86111d270d54b2d33ab4861aca8dcd31b655249b35e0c269d1d96325889c2e56"
     },
     {
       "path": "method/agent-context.md",
@@ -284,7 +288,7 @@
     },
     {
       "path": "method/spec-to-code.md",
-      "sha256": "ac7625fb03f23940159b0e865afa7b51542e8c92db9332b6f88e8e0cb28375f3"
+      "sha256": "4d12a1f6c0c8480e31987108c9aa78b70786ad9917dd544c7d37451a582db1b4"
     },
     {
       "path": "method/specs.md",

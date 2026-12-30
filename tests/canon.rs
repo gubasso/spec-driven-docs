@@ -2830,8 +2830,6 @@ fn every_skill_names_its_gates_relative_to_its_own_root() {
     }
 }
 
-/// SATISFIES bundle:a-release-declares-what-it-lands
-///
 /// The declaration is a snapshot: it replaced constants a compiler held to
 /// their shape, so a test holds it to its shape instead. A row added or
 /// dropped fails here and is reviewed as the projection change it is.
@@ -2862,7 +2860,7 @@ fn the_declaration_is_the_projection_this_release_lands() {
     }
 }
 
-/// SATISFIES bundle:a-release-declares-what-it-lands
+/// SATISFIES distribution:the-payload-roots-are-declared-once
 #[test]
 fn the_declaration_roots_equal_the_payload_roots() {
     use spec_driven_docs::domain::profile::DECLARATION;
@@ -3085,8 +3083,6 @@ fn no_seeded_spec_names_a_profile_root_as_the_readers_root() {
     }
 }
 
-/// SATISFIES bundle:a-pre-schema-release-is-cataloged-or-unavailable
-///
 /// The packaging configuration is what decides this, and it is readable
 /// without running anything: a path the manifest excludes is a path the
 /// published crate does not carry. `cargo package --list` answers the same

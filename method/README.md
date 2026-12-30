@@ -15,11 +15,12 @@ This shelf holds the method as chapters. The filenames name subjects and carry n
 9. [Lifecycle](./lifecycle.md): how a living document changes with the behavior it governs.
 10. [Gates](./gates.md): executable enforcement, and which rules a gate holds.
 11. [Spec to code](./spec-to-code.md): traceability between a rule and the code that satisfies it.
-12. [Procedures](./procedures.md): the shape of a step-by-step guide.
-13. [Operational](./operational.md): runbooks, known issues, and other operational documents.
-14. [Migration](./migration.md): moving an existing corpus onto the method.
-15. [Landing](./landing.md): how a candidate reaches a target, and what a landing refuses.
-16. [Checklist](./checklist.md): the pre-merge review surface.
+12. [Acceptance tests](./acceptance-tests.md): a test that starts the finished program and proves a rule.
+13. [Procedures](./procedures.md): the shape of a step-by-step guide.
+14. [Operational](./operational.md): runbooks, known issues, and other operational documents.
+15. [Migration](./migration.md): moving an existing corpus onto the method.
+16. [Landing](./landing.md): how a candidate reaches a target, and what a landing refuses.
+17. [Checklist](./checklist.md): the pre-merge review surface.
 
 The [glossary](./glossary.md) defines every term the chapters use and names the chapter that owns each one. `AGENTS.md` beside this file routes an agent from a question to the chapter that owns it.
 

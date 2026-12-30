@@ -136,6 +136,12 @@ pub const TABLE: &[Row] = &[
         Writes::Never,
         TargetSource::Flag,
     ),
+    row(
+        "coverage",
+        Class::ReadOnly,
+        Writes::Never,
+        TargetSource::Flag,
+    ),
     row("docs", Class::Exempt, Writes::Never, TargetSource::None),
     row("method", Class::Exempt, Writes::Never, TargetSource::None),
     row("spec", Class::Exempt, Writes::Never, TargetSource::None),
@@ -335,6 +341,7 @@ pub fn invocation_of(command: &Commands) -> Invocation {
         Commands::Ki(args) => match &args.command {
             KiCommand::List(list) => invocation("ki list", false, Some(&list.target)),
         },
+        Commands::Coverage(args) => invocation("coverage", false, Some(&args.target)),
         Commands::Docs(_) => invocation("docs", false, None),
         Commands::Method(_) => invocation("method", false, None),
         Commands::Spec(_) => invocation("spec", false, None),

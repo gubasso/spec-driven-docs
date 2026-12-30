@@ -38,7 +38,7 @@ fn hook_names_in(text: &str) -> impl Iterator<Item = String> + '_ {
 }
 
 /// The hooks one verification runs, in the order its invocations appear.
-fn hook_names_in_verification(verification: &str) -> Vec<String> {
+pub(crate) fn hook_names_in_verification(verification: &str) -> Vec<String> {
     RUNS.into_iter()
         .flat_map(|run| verification.match_indices(run))
         .filter(|(index, _)| starts_a_word(verification, *index))

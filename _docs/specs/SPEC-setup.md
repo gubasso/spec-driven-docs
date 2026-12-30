@@ -15,6 +15,7 @@
   - [`setup:close-refuses-an-unfinished-source` — Close refuses an unfinished source](#setupclose-refuses-an-unfinished-source--close-refuses-an-unfinished-source)
   - [`setup:an-open-migration-is-declared` — An open migration is declared](#setupan-open-migration-is-declared--an-open-migration-is-declared)
   - [`setup:an-incremental-landing-is-named` — An incremental landing is named](#setupan-incremental-landing-is-named--an-incremental-landing-is-named)
+  - [`setup:coverage-lists-each-rule-with-no-test` — Coverage lists each rule with no test](#setupcoverage-lists-each-rule-with-no-test--coverage-lists-each-rule-with-no-test)
   - [`setup:every-command-has-a-gate-class` — Every command has a gate class](#setupevery-command-has-a-gate-class--every-command-has-a-gate-class)
   - [`setup:a-gated-command-names-its-fix` — A gated command names its fix](#setupa-gated-command-names-its-fix--a-gated-command-names-its-fix)
   - [`setup:a-pin-move-names-the-skill-route` — A pin move names the skill route](#setupa-pin-move-names-the-skill-route--a-pin-move-names-the-skill-route)
@@ -23,7 +24,7 @@
 
 ## Purpose
 
-Rules governing the gate every command passes against the instance version, and the verbs that serve a setup run a result instead of a procedure: the report of what an older release left on the host, the environment report and its writes, the lint report, and the migration verbs that archive a corpus and track its rebuild. Each verb computes, writes, or proves one deterministic step, so the setup skill keeps only the judgment and the questions to the operator. No instance adopts this spec: its subject is the binary, so an instance holding these rules holds obligations it cannot violate. How a target is classified is stated in `SPEC-distribution.md`. How a stage, a comparison, and a landing behave is stated in `SPEC-staging.md`. What the lint configuration must hold is stated in `SPEC-instance.md`.
+Rules governing the gate every command passes against the instance version, and the verbs that serve a setup run a result instead of a procedure: the report of what an older release left on the host, the environment report and its writes, the lint report, the migration verbs that archive a corpus and track its rebuild, and the coverage report. Each verb computes, writes, or proves one deterministic step, so the setup skill keeps only the judgment and the questions to the operator. No instance adopts this spec: its subject is the binary, so an instance holding these rules holds obligations it cannot violate. How a target is classified is stated in `SPEC-distribution.md`. How a stage, a comparison, and a landing behave is stated in `SPEC-staging.md`. What the lint configuration must hold is stated in `SPEC-instance.md`.
 
 ## Requirements
 
@@ -176,6 +177,20 @@ The full migration is the default, so the narrower scope runs only where the ope
 - THEN every document stays in place, the instance is landed, and the debt file records the digest
 
 Verify: `cargo nextest run -E 'binary(cmd_migrate)'`
+
+### `setup:coverage-lists-each-rule-with-no-test` — Coverage lists each rule with no test
+
+`sdd coverage` MUST list each rule of the target's specs that no `VERIFIES` marker cites, then each marker whose rule no spec defines, and MUST exit 0 on both.
+
+The rules come in two groups, each rule with its `Verify:` line. The second group holds the exceptions: a rule whose command runs `sdd`, runs a delivered gate, or writes `exit 1` itself. The first group holds every other rule, so a doubtful rule is reported first. The heading of each group states that form, and it does not claim that a rule is proved. A `Verify:` line that opens with prose names a reviewer, and its rule is no gap. The report leaves out the rules that sdd ships and counts them in one line. It reads no marker in the documentation root or in a Markdown file, because a document writes the marker to teach it.
+
+#### Scenario: A project in another language than Rust
+
+- GIVEN a Python project whose spec holds a tested rule, an untested rule, and a rule that a reviewer confirms, and whose test cites a retired rule
+- WHEN `sdd coverage --target .` runs
+- THEN it lists the untested rule and the marker of the retired rule with its file and line, leaves out the other two rules, and exits 0
+
+Verify: `cargo nextest run -E 'binary(cmd_coverage) + test(services::coverage)'`
 
 ### `setup:every-command-has-a-gate-class` — Every command has a gate class
 

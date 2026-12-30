@@ -6,6 +6,7 @@
 
 pub mod assess;
 pub mod completions;
+pub mod coverage;
 pub mod debt;
 pub mod docs;
 pub mod doctor;
@@ -69,6 +70,8 @@ pub enum Commands {
     Policy(policy::PolicyArgs),
     /// Read the known-issue zone.
     Ki(ki::KiArgs),
+    /// List each rule with no test, and each marker whose rule no spec defines.
+    Coverage(coverage::CoverageArgs),
     /// Read this binary's own corpus: the index, or one topic.
     Docs(docs::DocsArgs),
     /// Read a method chapter, or list them.

@@ -400,6 +400,19 @@ pub fn spec_rule_ids() -> BTreeSet<String> {
     ids
 }
 
+/// Every requirement address the specs an instance adopts define.
+///
+/// Narrower than [`spec_rule_ids`], which also holds the rules of the specs
+/// that only this repository keeps.
+#[must_use]
+pub fn payload_rule_ids() -> BTreeSet<String> {
+    payload_specs()
+        .files()
+        .filter_map(include_dir::File::contents_utf8)
+        .flat_map(rule_ids_in)
+        .collect()
+}
+
 /// The text of every spec this binary carries.
 pub fn spec_texts() -> impl Iterator<Item = &'static str> {
     spec_files()

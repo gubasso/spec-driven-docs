@@ -8,6 +8,7 @@
 pub mod agents_render;
 pub mod assess;
 pub mod budget;
+pub mod coverage;
 pub mod env;
 pub mod hooks_render;
 pub mod installer;

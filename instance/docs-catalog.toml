@@ -13,6 +13,14 @@ catalog_schema = 1
 # Operator tasks: the answer is a help page, not a document.
 
 [[topic]]
+id = "coverage"
+title = "List the rules with no test"
+summary = "Each rule that no test cites, and each marker whose rule no spec defines."
+kind = "operator-task"
+aliases = ["untested rules", "unknown marker"]
+target = { command = ["coverage", "--help"] }
+
+[[topic]]
 id = "install"
 title = "Land this method in a project"
 summary = "Make a repository an instance, with the profile that picks its documentation root."
@@ -237,6 +245,14 @@ summary = "The typed clause, the coverage tag, and the suppression that names it
 kind = "method-chapter"
 aliases = ["traceability", "coverage tag", "typed clause"]
 target = { document = { shelf = "method", name = "spec-to-code" } }
+
+[[topic]]
+id = "acceptance-tests"
+title = "Acceptance tests"
+summary = "A test of the finished program: how it comes from a rule, and how a test of unbuilt work waits."
+kind = "method-chapter"
+aliases = ["acceptance test", "unbuilt work"]
+target = { document = { shelf = "method", name = "acceptance-tests" } }
 
 [[topic]]
 id = "procedures"
