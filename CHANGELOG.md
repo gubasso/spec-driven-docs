@@ -17,6 +17,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - *(gates)* Read only regular files in the walk ([#150](https://github.com/gubasso/spec-driven-docs/pull/150))
 
+#### Adopter note
+
+This release changes one adopted spec, `SPEC-spec-to-code.md`, and adds the command `sdd coverage`. `sdd upgrade` keeps the bytes of every adopted spec, so the project ports the change. No gate fails on a copy without the port, and `sdd verify` prints no note about it.
+
+- `spec-to-code:a-spec-may-lead-its-code` is stricter: a `Verify:` command does not pass while a part of the behavior is missing. The rules `an-acceptance-test-proves-a-rule` and `a-test-of-unbuilt-work-carries-a-mark` are new, and a new `## Unenforced` table lists all three.
+- `sdd coverage` lists each rule of the project that no test cites with `VERIFIES`. It is a report and no gate, and it needs no step.
+- The gates that walk the repository read only regular files. In a sandbox that mounts a device over a file such as `.bash_profile`, `suppression-names-its-case` no longer stops with exit 77. Nothing else changes for a project.
+
+To move a landed project:
+
+1. Before `sdd upgrade`, compare `SPEC-spec-to-code.md` with the output of `sdd spec spec-to-code`. If the project never edited its copy, replace it whole. If it did, add the changes above by hand and keep the project's edits. After an upgrade with no port, `sdd upgrade` lists the two new rules under `upstream rule IDs not present locally:`, and `sdd status` still reads `current`.
+2. Run each `Verify:` command that runs a marked test. Change it only where it passes while behavior is missing. `sdd docs acceptance-tests` explains each case:
+   - `cargo test` passes over an ignored test: add `-- --include-ignored`.
+   - `pytest` passes over an `xfail` test: add `--runxfail`.
+   - `cargo nextest run` passes only where its filter also finds a passing test: add `--run-ignored all`. With only ignored tests it already fails.
+
+After the pin move, load the devshell and run the upgrade through the sdd-setup skill of the sdd in that devshell, and do every migration it names. Before `sdd upgrade`, read it with `sdd skill show sdd-setup`. After it, the project's .claude/skills/sdd-setup is that skill. Never use a host copy or an older skill.
+
 ## [0.20.2](https://github.com/gubasso/spec-driven-docs/compare/v0.20.1...v0.20.2) - 2026-12-27
 
 ### Added
