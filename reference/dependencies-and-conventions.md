@@ -6,11 +6,10 @@ The external work this project stands on, and how it stands on each one. A sourc
 
 A source this project reads at a resolved revision and does not carry.
 
-| Source                                                               | Relationship | Contribution                                                                                   | Revision source                                                                                                        |
-| -------------------------------------------------------------------- | ------------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| SimpleEnglish                                                        | `draws from` | Word and sentence register                                                                     | [`method/writing-style.md`](../method/writing-style.md#sources)                                                        |
-| Cargo Book, "Registry Index" and "Registry Web API", read 2026-09-12 | `draws from` | The sparse index layout, the per-version entry, and the `yanked` flag the freshness loop reads | [doc.rust-lang.org/cargo/reference/registry-index.html](https://doc.rust-lang.org/cargo/reference/registry-index.html) |
-| i-have-adhd                                                          | `draws from` | Information architecture and contrasting examples                                              | [`method/writing-style.md`](../method/writing-style.md#sources)                                                        |
+| Source        | Relationship | Contribution                                      | Revision source                                                 |
+| ------------- | ------------ | ------------------------------------------------- | --------------------------------------------------------------- |
+| SimpleEnglish | `draws from` | Word and sentence register                        | [`method/writing-style.md`](../method/writing-style.md#sources) |
+| i-have-adhd   | `draws from` | Information architecture and contrasting examples | [`method/writing-style.md`](../method/writing-style.md#sources) |
 
 The exact Rust libraries and their versions live in `Cargo.toml` and `Cargo.lock`. This catalog does not repeat them.
 
@@ -21,7 +20,6 @@ A pattern this project implements. No code is vendored.
 | Convention                              | Relationship | Where it applies                                                                    |
 | --------------------------------------- | ------------ | ----------------------------------------------------------------------------------- |
 | ASD-STE100 Simplified Technical English | `implements` | The controlled-language source behind SimpleEnglish.                                |
-| Cargo registry index protocol           | `implements` | How the release resolver finds and verifies a release.                              |
 | EARS                                    | `implements` | The requirement statement pattern in every spec.                                    |
 | RFC 2119 and RFC 8174                   | `implements` | The normative keywords a requirement uses.                                          |
 | Diátaxis                                | `implements` | Where each document is placed.                                                      |
@@ -38,7 +36,7 @@ What a consumer's host must carry.
 | git         | `uses`       | The host prerequisite for a git hook, and the transport for `sdd track check`. |
 | prek        | `uses`       | The hook runner. It runs the delivered gates, including in CI.                 |
 
-No instance runtime needs Python, Node.js, or a network.
+No instance runtime needs Python or Node.js. Only `sdd track check` reaches a network, through git.
 
 ## Repository delivery tooling
 

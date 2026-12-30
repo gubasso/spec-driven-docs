@@ -33,7 +33,7 @@ tracked:
     dependents: []
   - id: dependencies-and-conventions
     path: reference/dependencies-and-conventions.md
-    last_checked: 2026-09-09
+    last_checked: 2026-12-26
     cadence_days: 90
     why: the disclosed dependencies and conventions change over time
     revalidate:

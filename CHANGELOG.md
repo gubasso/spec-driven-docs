@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.2](https://github.com/gubasso/spec-driven-docs/compare/v0.20.1...v0.20.2) - 2026-12-27
+
+### Added
+
+- *(templates)* Add an interface-contract template
+
+### Other
+
+- *(devshell)* Load developer values from outside the checkout
+
 ## [0.20.1](https://github.com/gubasso/spec-driven-docs/compare/v0.20.0...v0.20.1) - 2026-11-27
 
 ### Fixed

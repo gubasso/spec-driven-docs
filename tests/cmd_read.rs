@@ -45,6 +45,28 @@ fn shelves_list_and_serve_their_documents() {
 }
 
 #[test]
+fn the_interface_contract_template_prints_byte_for_byte() {
+    let fixture = Fixture::new();
+    let authored = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/templates/TEMPLATE-interface-contract.md"
+    ))
+    .unwrap();
+    fixture
+        .cmd()
+        .args(["template", "--list"])
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("interface-contract"));
+    fixture
+        .cmd()
+        .args(["template", "interface-contract"])
+        .assert()
+        .success()
+        .stdout(predicate::eq(authored));
+}
+
+#[test]
 fn an_unknown_document_is_a_usage_error() {
     let fixture = Fixture::new();
     fixture
