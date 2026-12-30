@@ -1,6 +1,6 @@
 {
   "schema": "sdd.payload-manifest/1",
-  "version": "0.20.2",
+  "version": "0.20.3",
   "files": [
     {
       "path": "_docs/specs/SPEC-budget-debt.md",
