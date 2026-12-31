@@ -39,4 +39,4 @@ The plan is a claim about what will happen. Check it against something that know
 3. Gate every step the operator must run by hand: print the exact command, say what it changes and why, wait, then re-observe before continuing.
 4. Close on the verification command the plan named. `sdd verify --target .` judges the instance, and the delivered gates judge the tree.
 5. Where execution shows the plan was wrong, stop and re-plan. Do not expand the scope of an approved plan. A landing refuses before its first write when a destination holds bytes no record accounts for, naming each one. That refusal is the check failing the run, not an obstacle to work around.
-6. Where a landing stops partway, read what it reported: the destinations that hold candidate bytes, and the record that still stands. Run it again rather than repairing by hand, and compare the result against the stage.
+6. Where a landing stops partway, read what it reported: the destinations that hold candidate bytes, and the record that still stands. Move aside each folder that it names for this, then run it again rather than repairing by hand, and compare the result against the stage.

@@ -1,6 +1,6 @@
 {
   "schema_version": 3,
-  "canon_version": "0.20.3",
+  "canon_version": "0.20.4",
   "canon_source": "https://github.com/gubasso/spec-driven-docs",
   "profile": "knowledge-base",
   "docs_root": "_docs",
@@ -35,7 +35,7 @@
     {
       "source": "skill-shared/plan-gate.md",
       "destination": ".claude/skills/sdd-setup/references/plan-gate.md",
-      "sha256": "0c2c27e08b5e254e58d9a289893c53dd48d9a3c3cb29124961d71a931ee08318"
+      "sha256": "5ce9cbd017438f32dc101119b2dde960df5d42c8310f1ee0cd2c7b2e3e2e2e85"
     },
     {
       "source": "skill-shared/pre-flight-gate.md",
@@ -70,7 +70,7 @@
     {
       "source": "skill-shared/plan-gate.md",
       "destination": ".claude/skills/sdd-write-docs/references/plan-gate.md",
-      "sha256": "0c2c27e08b5e254e58d9a289893c53dd48d9a3c3cb29124961d71a931ee08318"
+      "sha256": "5ce9cbd017438f32dc101119b2dde960df5d42c8310f1ee0cd2c7b2e3e2e2e85"
     },
     {
       "source": "skill-shared/pre-flight-gate.md",
@@ -100,7 +100,7 @@
     {
       "source": "skill-shared/plan-gate.md",
       "destination": ".agents/skills/sdd-setup/references/plan-gate.md",
-      "sha256": "0c2c27e08b5e254e58d9a289893c53dd48d9a3c3cb29124961d71a931ee08318"
+      "sha256": "5ce9cbd017438f32dc101119b2dde960df5d42c8310f1ee0cd2c7b2e3e2e2e85"
     },
     {
       "source": "skill-shared/pre-flight-gate.md",
@@ -135,7 +135,7 @@
     {
       "source": "skill-shared/plan-gate.md",
       "destination": ".agents/skills/sdd-write-docs/references/plan-gate.md",
-      "sha256": "0c2c27e08b5e254e58d9a289893c53dd48d9a3c3cb29124961d71a931ee08318"
+      "sha256": "5ce9cbd017438f32dc101119b2dde960df5d42c8310f1ee0cd2c7b2e3e2e2e85"
     },
     {
       "source": "skill-shared/pre-flight-gate.md",
