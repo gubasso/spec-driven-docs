@@ -64,6 +64,7 @@ Read the state from `classification`, never from the request, and the intent fro
 - Run `tune-gates` only on an instance at the binary's version, which is why `upgrade` and `repair` come first in their cells.
 - Send "no task" straight to the post-flight, whose environment step does the work.
 - Ask: state the evidence and the options, wait, then read this table again with no new pre-flight. For `needs-decision`, the operator names the home of the documentation.
+- Move the documentation root: follow the steps in `sdd docs landing`, never `migrate`.
 - Hand off: a gate failure inside a document goes to the `sdd-write-docs` skill.
 - Done: report from observation. For an upgrade asked at `current`, state that the instance matches the installed `sdd`, and that moving the pin is a request that runs `provision`, then `upgrade`.
 

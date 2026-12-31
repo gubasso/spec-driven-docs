@@ -92,6 +92,35 @@ A profile change or a documentation-root move is a named migration, not a conseq
 
 A migration's registry is written by the `sdd migrate` verbs alone, into a workspace under this tool's state root. [Migration](./migration.md) owns the registry's shape.
 
+### Move the documentation root
+
+The profile picks the root: `codebase` uses `docs/`, and `knowledge-base` uses `_docs/`. A landed instance refuses another profile, so a move from `_docs/` to `docs/` lands the instance again. The documents and the declaration stay the project's.
+
+Before you start, make sure that:
+
+- no other branch is open, because it still names the old path
+- the working tree is clean
+- `sdd verify` and `prek run --all-files` pass
+
+Put all the steps into one commit.
+
+1. Note the value of `docs_scratch` in `.spec-driven-docs/manifest.json`. An instance with no docs scratch has no such line.
+2. Run `git mv _docs docs`. If `docs/` exists, move each entry of `_docs/` into it instead, the hidden files too. Merge a file that both folders hold, such as `README.md`. After this step, `_docs/` does not exist.
+3. Delete `.spec-driven-docs/manifest.json`, and `.spec-driven-docs/debt.yaml` where it exists. Keep `config.yaml`, which holds the reserved paths, the gate filters, and the writing style. `sdd status` then prints `classification: migration`.
+4. Delete the folders `sdd-setup` and `sdd-write-docs` in `.claude/skills/` and `.agents/skills/`. The landing writes them again, and it refuses a skill folder that no record names.
+5. Change `_docs` to `docs` in each line that `git grep -n '_docs'` prints, in `config.yaml` and the managed blocks too. Keep the old path in history, such as decision records, and in the commands of adopted specs that name both roots. A second search prints only those lines.
+6. Land the instance. Leave out `--docs-scratch` if step 1 found no value:
+
+   ```sh
+   sdd init --target "$PWD" --profile codebase --docs-scratch <path> --incremental --apply
+   ```
+
+   The landing writes a new record, and it measures the budget debt again. If it refuses `.pre-commit-config.yaml` or `AGENTS.md`, delete the managed block in that file and run the command again.
+7. Run `git add -A`, then read `git diff --cached -M HEAD`. In the specs, the declaration, and the hook configuration, only the path differs.
+8. Run `sdd verify`, then `prek run --all-files`. Both pass. If `relative-links` names a link, correct it and run both again.
+
+The new record does not name the markdownlint configuration at the repository root, because the landing found one there. The linter still reads that file, and the project owns it.
+
 ## One name, two surfaces
 
 `sdd policy reconcile` appends a rule to the project's own specs. It is a direct policy edit an operator asks for, and it has nothing to do with landing. A reader who meets the word in both places deserves the sentence.
