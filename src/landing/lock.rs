@@ -52,6 +52,7 @@ mod tests {
 
     use super::*;
 
+    /// VERIFIES staging:one-writer-holds-the-target
     #[test]
     fn two_targets_take_two_locks_and_neither_names_a_directory() {
         let one = path_for(Utf8Path::new("/work/one")).unwrap();

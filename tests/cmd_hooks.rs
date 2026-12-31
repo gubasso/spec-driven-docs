@@ -20,6 +20,7 @@ mod support;
 use predicates::prelude::*;
 use support::Fixture;
 
+/// VERIFIES release:the-delivered-gate-set-is-declared-once
 #[test]
 fn the_block_carries_markers_verifier_and_every_gate() {
     let fixture = Fixture::new();
@@ -68,6 +69,8 @@ fn a_custom_entry_prefix_reaches_every_entry() {
 // from that declaration.
 // ---------------------------------------------------------------------
 
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
+///
 /// The declaration's whole point: a project states an exclusion and the
 /// block it never edits carries it.
 #[test]

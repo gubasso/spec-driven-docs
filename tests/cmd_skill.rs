@@ -307,6 +307,8 @@ fn uninstall_on_an_empty_home_is_a_no_op() {
     assert_eq!(digest, home.tree_digest());
 }
 
+/// VERIFIES release:a-machine-scope-recipe-drops-a-session-variable
+///
 /// The verb honours the variable that relocates the Claude configuration
 /// directory, so a copy an install wrote there is removed there.
 #[test]
@@ -391,5 +393,32 @@ fn a_linked_package_stays_named_while_the_rest_goes() {
             !home.path().join(&destination).exists(),
             "kept {destination}"
         );
+    }
+}
+
+/// VERIFIES distribution:skills-are-part-of-the-payload
+///
+/// Every authored skill directory is listed, and `show` prints its manual
+/// byte for byte.
+#[test]
+fn the_binary_carries_every_authored_skill() {
+    let home = Home::new();
+    let authored = Path::new(env!("CARGO_MANIFEST_DIR")).join("skills");
+    let mut names: Vec<String> = std::fs::read_dir(&authored)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+        .collect();
+    names.sort();
+    home.cmd()
+        .args(["skill", "list"])
+        .assert()
+        .success()
+        .stdout(format!("{}\n", names.join("\n")));
+    for name in names {
+        home.cmd()
+            .args(["skill", "show", &name])
+            .assert()
+            .success()
+            .stdout(std::fs::read(authored.join(&name).join("SKILL.md")).unwrap());
     }
 }

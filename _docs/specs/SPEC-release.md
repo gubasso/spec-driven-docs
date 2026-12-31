@@ -43,7 +43,7 @@ The instance record names the sdd that landed the canon's own instance, which is
 - WHEN the canon test suite runs
 - THEN it fails and names `Cargo.toml` as the value to correct toward, not the disagreement
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(the_payload_record_carries_this_crate_version) + test(the_lock_file_carries_this_crate_version)'`
 
 ### `release:a-tag-derives-from-the-version-file` — A tag derives from the version file
 
@@ -79,7 +79,7 @@ The release MUST carry a named license file for the method and one for the distr
 - WHEN a reader opens `LICENSE` or the crate metadata to learn the terms
 - THEN one identifier covers what was installed and the other stays with what was left behind
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(the_license_declares_both_halves_and_the_crate_agrees)'`
 
 ### `release:the-delivered-gate-set-is-declared-once` — The delivered gate set is declared once
 
@@ -91,7 +91,7 @@ Every gate the release delivers MUST be declared in the one registry that the pr
 - WHEN the instance runs its hooks
 - THEN the gate exists and never runs. That is why the projection is rendered from the registry at install time rather than copied from a committed file that can fall behind it
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(the_block_carries_markers_verifier_and_every_gate) + test(every_registered_gate_is_wired_into_the_block)'`
 
 ### `release:a-canon-gate-is-not-delivered` — A canon gate is not delivered
 
@@ -103,7 +103,7 @@ A check of an invariant only this repository has MUST stay a canon-side test rat
 - WHEN it is delivered to a knowledge base that cuts no release
 - THEN the instance is gated on a process it does not run, so the boundary is asserted rather than assumed
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(the_delivered_block_carries_no_canon_check)'`, and a reviewer confirms that no delivered gate checks an invariant that only this repository has
 
 ### `release:a-delivered-gate-reads-what-the-convention-owns` — A delivered gate reads what the convention owns
 
@@ -121,7 +121,7 @@ A delivered gate MUST declare the subject paths it judges, and MUST NOT judge a 
 - WHEN the project reserves that path in its declaration
 - THEN no delivered gate judges it, and the managed block is rendered from the declaration rather than hand-patched, so the next upgrade carries the choice rather than re-rendering over it
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(every_gate_declares_what_it_judges) + test(every_subject_producer_is_filter_aware) + test(an_excluded_path_passed_on_the_command_line_is_not_judged) + test(an_excluded_path_a_gate_walks_to_is_not_judged) + test(no_gate_judges_a_path_its_filter_excludes) + test(a_gate_still_reads_its_support_files_under_a_filter) + test(the_rendered_block_carries_the_declared_filters)'`
 
 ### `release:the-payload-record-describes-its-tree` — The payload record describes its tree
 
@@ -187,7 +187,7 @@ The release MUST carry a third-party notice naming every third-party source the 
 - WHEN a consumer runs `sdd license --third-party`
 - THEN the notice prints byte-identical to `THIRD_PARTY_NOTICES.md` and names the source's upstream MIT terms and resolved object ID. The canon test proves the notice appears in the packaged crate
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(the_notice_names_the_resolved_revision_and_terms) + test(the_package_carries_the_notice_and_license) + test(third_party_prints_the_notice_offline)'`, and a reviewer confirms that the sources table of `method/writing-style.md` lists every third-party source of the payload
 
 ### `release:every-release-declares-what-it-asks` — Every release declares what it asks
 
@@ -201,7 +201,7 @@ The instruction an instance takes travels in two places a reader already opens: 
 - WHEN an operator upgrades an instance onto it
 - THEN the changelog entry names the retirement and the setup skill carries the step that lands it, because an instance that takes a release has work somebody must describe
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: reviewer confirms that the changelog entry of a release names each such change, and that the setup skill carries its step
 
 ### `release:the-binary-builds-for-every-declared-target` — The binary builds for every declared target
 
@@ -240,7 +240,7 @@ Each check below states what it holds, because a check that overstates its reach
 - WHEN the canon test suite runs
 - THEN it fails naming the file and the claim, because a support claim outlives the code that made it
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(the_declaration_names_one_target_and_the_crate_refuses_the_rest) + test(the_flake_declares_one_system) + test(no_live_document_advertises_a_retired_artifact) + test(the_generated_workflow_names_no_unsupported_artifact)' && prek run one-system --all-files --hook-stage pre-push`
 
 ### `release:a-machine-scope-recipe-drops-a-session-variable` — A machine-scope recipe drops a session variable
 
@@ -252,7 +252,7 @@ The `uninstall` recipe cleans the home of the skill copies earlier releases inst
 - WHEN the canon test suite runs
 - THEN it fails naming the recipe, because every other test proves the verb's relocation default on purpose and none of them would notice
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(the_cleanup_recipe_drops_the_session_configuration_variable) + test(claude_config_dir_relocates_the_claude_root_and_nothing_else)'`
 
 ### `release:the-devshell-supplies-every-project-tool` — The devshell supplies every project tool
 
@@ -292,9 +292,12 @@ Verify: reviewer confirms that every step of the `test` job of `ci.yml` after it
 
 No command decides these rules, or a command decides only part of each. A reviewer confirms the rest.
 
-| Rule                                               | Reviewer confirms                                                                          |
-| -------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| `release:a-tag-derives-from-the-version-file`      | Every `v*` tag came from the release automation on `master`                                |
-| `release:a-released-version-is-not-re-authored`    | Each correction ships as a new version, never as a moved tag                               |
-| `release:the-devshell-supplies-every-project-tool` | No job of a workflow this repository authors installs a project tool outside `nix develop` |
-| `release:the-local-hooks-run-every-check-of-ci`    | Every job of `ci.yml` runs a hook stage or is a check the rule lists                       |
+| Rule                                                  | Reviewer confirms                                                                            |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| `release:a-tag-derives-from-the-version-file`         | Every `v*` tag came from the release automation on `master`                                  |
+| `release:a-released-version-is-not-re-authored`       | Each correction ships as a new version, never as a moved tag                                 |
+| `release:the-devshell-supplies-every-project-tool`    | No job of a workflow this repository authors installs a project tool outside `nix develop`   |
+| `release:the-local-hooks-run-every-check-of-ci`       | Every job of `ci.yml` runs a hook stage or is a check the rule lists                         |
+| `release:a-canon-gate-is-not-delivered`               | No delivered gate checks an invariant that only this repository has                          |
+| `release:third-party-notices-travel-with-the-payload` | The sources table of `method/writing-style.md` lists every third-party source of the payload |
+| `release:every-release-declares-what-it-asks`         | The changelog entry names each such change, and the setup skill carries its step             |

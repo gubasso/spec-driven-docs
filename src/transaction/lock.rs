@@ -202,6 +202,7 @@ mod tests {
         Lock::exclusive(&path, "install").unwrap();
     }
 
+    /// VERIFIES staging:one-writer-holds-the-target
     #[test]
     fn a_second_holder_is_refused_with_the_first_named() {
         let dir = tempfile::tempdir().unwrap();

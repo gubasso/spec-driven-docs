@@ -455,6 +455,7 @@ mod tests {
         );
     }
 
+    /// VERIFIES distribution:the-payload-roots-are-declared-once
     #[test]
     fn the_embedded_roots_are_the_declared_payload_roots() {
         let mut embedded: Vec<&str> = EMBEDDED_ROOTS
@@ -544,7 +545,7 @@ mod tests {
         ],
     );
 
-    /// SATISFIES distribution:a-skill-package-is-self-contained
+    /// VERIFIES distribution:a-skill-package-is-self-contained
     #[test]
     fn a_skill_reference_lands_beside_the_shared_artifacts() {
         let package = compose_package("demo", &OWN_REFERENCE, &SHARED).unwrap();
@@ -555,6 +556,7 @@ mod tests {
         );
     }
 
+    /// VERIFIES distribution:a-skill-package-is-self-contained
     /// VERIFIES skill-format:shared-content-is-authored-once
     #[test]
     fn a_name_both_sources_claim_fails_the_package() {

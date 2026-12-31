@@ -204,6 +204,7 @@ mod tests {
         }
     }
 
+    /// VERIFIES docs-discovery:one-catalog-describes-every-served-document
     #[test]
     fn every_catalog_id_and_alias_is_unique_case_folded() {
         let mut seen = std::collections::BTreeSet::new();
@@ -234,6 +235,7 @@ mod tests {
         }
     }
 
+    /// VERIFIES docs-discovery:one-catalog-describes-every-served-document
     #[test]
     fn size_is_computed_and_never_authored() {
         let authored = crate::embedded::asset(crate::domain::docs_catalog::CATALOG_PATH).unwrap();

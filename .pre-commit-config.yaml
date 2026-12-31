@@ -242,7 +242,7 @@ repos:
       # owner: devshell (project-environment) cargo nextest runs the test suite of the crate.
       - id: cargo-nextest
         name: cargo nextest
-        entry: cargo nextest run --all-features --no-tests=pass
+        entry: cargo nextest run --all-features
         language: system
         always_run: true
         pass_filenames: false

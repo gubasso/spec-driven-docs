@@ -258,6 +258,7 @@ fn splicing_preserves_every_byte_outside_the_markers() {
     assert!(spliced.contains("entry: sdd verify"));
 }
 
+/// VERIFIES release:the-delivered-gate-set-is-declared-once
 #[test]
 fn every_registered_gate_is_wired_into_the_block() {
     let fixture = Fixture::new();
@@ -1272,5 +1273,113 @@ fn preview_and_apply_agree_on_a_refused_package() {
             .arg("--dry-run")
             .assert()
             .stdout(predicate::str::contains(format!("CONFLICT {folder}")));
+    }
+}
+
+/// VERIFIES distribution:manifest-identifies-every-owned-file
+/// VERIFIES staging:the-manifest-is-written-last
+///
+/// The record names every file the landing left on disk, each once, under
+/// its class and with the digest of its bytes, beside the version and the
+/// configuration that produced it.
+#[test]
+fn the_record_identifies_every_landed_file() {
+    use sha2::Digest;
+    use spec_driven_docs::domain::marker;
+
+    const RECORD: &str = ".spec-driven-docs/manifest.json";
+    for (profile, root) in [("codebase", "docs"), ("knowledge-base", "_docs")] {
+        let fixture = Fixture::new();
+        fixture.install(profile);
+        let record: serde_json::Value = serde_json::from_str(&fixture.read(RECORD)).unwrap();
+        assert_eq!(record["canon_version"], env!("CARGO_PKG_VERSION"));
+        assert_eq!(record["profile"], profile);
+        assert_eq!(record["docs_root"], root);
+
+        let mut named = vec![RECORD.to_string()];
+        for class in ["managed_files", "adopted_files"] {
+            for entry in record[class].as_array().unwrap() {
+                let path = entry["destination"].as_str().unwrap();
+                let digest = hex::encode(sha2::Sha256::digest(fixture.read(path)));
+                assert_eq!(entry["sha256"], digest, "{path}");
+                named.push(path.to_string());
+            }
+        }
+        for block in record["integration_blocks"].as_array().unwrap() {
+            let path = block["path"].as_str().unwrap();
+            let host = fixture.read(path);
+            let digest = marker::block_hash(&host)
+                .or_else(|| {
+                    marker::block_hash_with(&host, marker::AGENTS_BEGIN, marker::AGENTS_END)
+                })
+                .unwrap();
+            assert_eq!(block["marker_hash"], digest.to_string(), "{path}");
+            named.push(path.to_string());
+        }
+        named.sort();
+        let mut landed: Vec<String> = walkdir::WalkDir::new(fixture.path())
+            .into_iter()
+            .map(Result::unwrap)
+            .filter(|entry| entry.file_type().is_file())
+            .map(|entry| {
+                let path = entry.path().strip_prefix(fixture.path()).unwrap();
+                path.to_str().unwrap().to_string()
+            })
+            .collect();
+        landed.sort();
+        assert_eq!(named, landed, "{profile}: the record and the disk disagree");
+    }
+}
+
+/// VERIFIES staging:the-operator-owns-acquisition
+#[test]
+fn no_landing_verb_offers_a_release_selector() {
+    let fixture = Fixture::new();
+    for verb in ["init", "upgrade"] {
+        for flag in ["--to", "--release", "--ref", "--canon-version"] {
+            fixture
+                .cmd()
+                .args([verb, "--target", &fixture.target(), flag, "0.8.0"])
+                .assert()
+                .code(2)
+                .stderr(predicate::str::contains(flag));
+        }
+    }
+}
+
+/// VERIFIES distribution:the-declaration-is-seeded-once-and-then-owned
+///
+/// A landing seeds the declaration as an adopted file. A second landing and
+/// an upgrade keep the project's bytes and render the block from them.
+#[test]
+fn an_edited_declaration_survives_every_landing_and_shapes_the_block() {
+    const DECLARATION: &str = ".spec-driven-docs/config.yaml";
+    const RECORD: &str = ".spec-driven-docs/manifest.json";
+    let fixture = Fixture::new();
+    fixture.install("codebase");
+    let record: serde_json::Value = serde_json::from_str(&fixture.read(RECORD)).unwrap();
+    assert!(
+        record["adopted_files"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|entry| entry["destination"] == DECLARATION)
+    );
+
+    for (reserved, upgrade) in [("first-party", false), ("third-party", true)] {
+        let edited = format!("reserved:\n  - {reserved}/**\ngates: {{}}\n");
+        fixture.write(DECLARATION, &edited);
+        assert!(!fixture.read(".pre-commit-config.yaml").contains(reserved));
+        if upgrade {
+            let older = fixture
+                .read(RECORD)
+                .replace(env!("CARGO_PKG_VERSION"), "0.16.0");
+            fixture.write(RECORD, &older);
+            fixture.upgrade().assert().success();
+        } else {
+            fixture.install("codebase");
+        }
+        assert_eq!(fixture.read(DECLARATION), edited);
+        assert!(fixture.read(".pre-commit-config.yaml").contains(reserved));
     }
 }

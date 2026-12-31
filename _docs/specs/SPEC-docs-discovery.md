@@ -25,7 +25,7 @@ Every document a shelf serves MUST have exactly one entry in `instance/docs-cata
 - WHEN the canon test suite runs
 - THEN it fails naming the chapter, because a document nobody described is a document the index cannot route to
 
-Verify: `cargo nextest run -E 'binary(canon) + binary(cmd_docs)'`
+Verify: `cargo nextest run -E 'test(every_shelf_document_has_exactly_one_catalog_entry) + test(no_catalog_entry_is_orphaned) + test(every_catalog_id_and_alias_is_unique_case_folded) + test(size_is_computed_and_never_authored) + test(every_list_renders_its_summary_from_the_catalog)'`
 
 ### `docs-discovery:an-instance-is-routed-to-the-index` — An instance is routed to the index
 
@@ -37,4 +37,4 @@ The managed documentation block an instance receives MUST name the index verb in
 - WHEN the agent has a question about operating `sdd`
 - THEN the block names `sdd docs`, so the agent reaches any chapter in two commands and loads no corpus it does not need
 
-Verify: `cargo nextest run -E 'binary(canon) + binary(cmd_init)'`
+Verify: `cargo nextest run -E 'test(the_managed_documentation_block_names_the_index_verb_and_stays_within_its_budget) + test(no_digest_and_no_delivered_block_copies_a_catalog_summary) + test(every_skill_routes_to_a_topic_and_restates_no_catalog_entry)'`

@@ -222,7 +222,6 @@ rule_ids! {
     EveryPathStaysUnderTheTarget => "staging:every-path-stays-under-the-target",
     OneDocumentationRootServesTheRun => "staging:one-documentation-root-serves-the-run",
     OneWriterHoldsTheTarget => "staging:one-writer-holds-the-target",
-    OwnerOnlyStateIsCheckedOnLinux => "staging:owner-only-state-is-checked-on-linux",
     ProductionReadsNoStagedByte => "staging:production-reads-no-staged-byte",
     ManifestAttributesEveryRefresh => "staging:the-manifest-attributes-every-refresh",
     ManifestIsWrittenLast => "staging:the-manifest-is-written-last",

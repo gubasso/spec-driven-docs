@@ -31,7 +31,7 @@ fn read(relative: &str) -> String {
         .unwrap_or_else(|_| panic!("{relative} is missing"))
 }
 
-/// SATISFIES release:license-declares-both-halves
+/// VERIFIES release:license-declares-both-halves
 #[test]
 fn the_license_declares_both_halves_and_the_crate_agrees() {
     let license = read("LICENSE");
@@ -49,7 +49,7 @@ fn the_license_declares_both_halves_and_the_crate_agrees() {
     );
 }
 
-/// SATISFIES release:versions-are-semantic-and-aligned
+/// VERIFIES release:versions-are-semantic-and-aligned
 #[test]
 fn the_payload_record_carries_this_crate_version() {
     let record: serde_json::Value =
@@ -61,11 +61,35 @@ fn the_payload_record_carries_this_crate_version() {
     assert_eq!(
         record["version"],
         env!("CARGO_PKG_VERSION"),
-        "regenerate with 'just manifest'"
+        "Cargo.toml states the version; regenerate with 'just manifest'"
     );
 }
 
-/// SATISFIES release:a-canon-gate-is-not-delivered
+/// VERIFIES release:versions-are-semantic-and-aligned
+#[test]
+fn the_lock_file_carries_this_crate_version() {
+    let version = env!("CARGO_PKG_VERSION");
+    assert!(
+        version
+            .parse::<spec_driven_docs::domain::version::CanonVersion>()
+            .is_ok(),
+        "Cargo.toml states {version}, which is no semantic version"
+    );
+    let lock: toml::Value = toml::from_str(&read("Cargo.lock")).unwrap();
+    let held = lock["package"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|package| package["name"].as_str() == Some(env!("CARGO_PKG_NAME")))
+        .expect("Cargo.lock does not name this crate");
+    assert_eq!(
+        held["version"].as_str(),
+        Some(version),
+        "Cargo.toml states the version; let cargo rewrite Cargo.lock"
+    );
+}
+
+/// VERIFIES release:a-canon-gate-is-not-delivered
 ///
 /// The block an instance receives is rendered at install time and committed
 /// nowhere, so the render itself is what this reads.
@@ -746,7 +770,7 @@ fn the_relative_links_pin_is_one_version_everywhere() {
     );
 }
 
-/// SATISFIES release:a-delivered-gate-reads-what-the-convention-owns
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
 ///
 /// Every row states the subject paths it judges. The v0.6.5 rule exempted any
 /// row resolving its own scope, which was 19 of the 30, so it constrained 3.
@@ -789,7 +813,7 @@ fn every_gate_declares_what_it_judges() {
 /// `release:a-delivered-gate-reads-what-the-convention-owns`. A fourth route
 /// added without a filter is a hole this test names.
 ///
-/// SATISFIES release:a-delivered-gate-reads-what-the-convention-owns
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
 #[test]
 fn every_subject_producer_is_filter_aware() {
     let gates_rs = std::fs::read_to_string(canon().join("src/gates.rs")).unwrap();
@@ -852,8 +876,6 @@ fn every_subject_producer_is_filter_aware() {
 ///
 /// `--explain` reads the field, so a wrong value makes the public
 /// diagnostic contradict the gate it describes.
-///
-/// SATISFIES release:a-delivered-gate-reads-what-the-convention-owns
 #[test]
 fn every_row_declaring_discovery_takes_the_retained_route() {
     // Every row that declares `discovers` uses the retained route, and no
@@ -1106,7 +1128,7 @@ fn split_frontmatter(text: &str) -> (Vec<&str>, Vec<&str>) {
     panic!("frontmatter never closes");
 }
 
-/// SATISFIES distribution:a-skill-obeys-the-portable-format
+/// VERIFIES distribution:a-skill-obeys-the-portable-format
 #[test]
 fn every_skill_carries_the_portable_frontmatter() {
     let allowed = [
@@ -1225,7 +1247,7 @@ fn every_skill_package_composes() {
     }
 }
 
-/// SATISFIES skill-format:the-manual-links-every-reference-directly
+/// VERIFIES skill-format:the-manual-links-every-reference-directly
 #[test]
 fn every_reference_file_is_linked_from_its_manual() {
     use spec_driven_docs::domain::paths::SKILL_FILE;
@@ -1302,6 +1324,8 @@ fn words_in_capitals(line: &str) -> Vec<&str> {
         .collect()
 }
 
+/// VERIFIES skill-format:a-hard-rule-is-a-check-not-capitals
+///
 /// The capitals contract, case by case: each input and the words the check
 /// rejects in it.
 #[test]
@@ -1325,7 +1349,7 @@ fn the_capitals_contract_holds_its_cases() {
     }
 }
 
-/// SATISFIES skill-format:a-hard-rule-is-a-check-not-capitals
+/// VERIFIES skill-format:a-hard-rule-is-a-check-not-capitals
 #[test]
 fn no_skill_file_uses_capitals_for_emphasis() {
     for (dir, files) in skill_packages() {
@@ -1358,7 +1382,7 @@ fn prose_only_drops_code_and_keeps_the_sentence() {
     );
 }
 
-/// SATISFIES skill-format:the-description-says-what-then-when
+/// VERIFIES skill-format:the-description-says-what-then-when
 #[test]
 fn every_skill_description_says_what_then_when() {
     for (dir, text) in skill_dirs() {
@@ -1429,7 +1453,8 @@ fn section<'a>(body: &[&'a str], heading: &str) -> Vec<&'a str> {
     body[start..end].to_vec()
 }
 
-/// SATISFIES distribution:a-skill-plans-before-it-acts
+/// VERIFIES distribution:a-skill-checks-its-host-before-it-plans
+/// VERIFIES distribution:a-skill-plans-before-it-acts
 #[test]
 fn every_skill_routes_to_the_pre_flight_first_and_names_the_plan_gate() {
     for (dir, text) in skill_dirs() {
@@ -1472,7 +1497,8 @@ fn every_skill_routes_to_the_pre_flight_first_and_names_the_plan_gate() {
     }
 }
 
-/// SATISFIES skill-format:a-manual-stays-within-12000-characters
+/// VERIFIES distribution:a-skill-obeys-the-portable-format
+/// VERIFIES skill-format:a-manual-stays-within-12000-characters
 #[test]
 fn every_manual_stays_within_12000_characters() {
     for (dir, text) in skill_dirs() {
@@ -1515,7 +1541,8 @@ fn opens_with_its_sections(text: &str) -> bool {
     })
 }
 
-/// SATISFIES skill-format:a-reference-stays-within-32000-characters
+/// VERIFIES distribution:a-skill-obeys-the-portable-format
+/// VERIFIES skill-format:a-reference-stays-within-32000-characters
 #[test]
 fn every_reference_file_stays_within_32000_characters() {
     for (dir, files) in skill_packages() {
@@ -1542,7 +1569,7 @@ fn a_section_list_names_every_heading() {
     assert!(!opens_with_its_sections("# T\n\nProse.\n\n## One\n"));
 }
 
-/// SATISFIES skill-format:the-manual-links-every-reference-directly
+/// VERIFIES skill-format:the-manual-links-every-reference-directly
 #[test]
 fn no_reference_file_links_another() {
     for (dir, files) in skill_packages() {
@@ -1562,7 +1589,8 @@ fn no_reference_file_links_another() {
     }
 }
 
-/// SATISFIES skill-format:a-reference-link-carries-its-condition
+/// VERIFIES distribution:a-skill-plans-before-it-acts
+/// VERIFIES skill-format:a-reference-link-carries-its-condition
 ///
 /// Every own reference file is read by a line that opens with `If ` and
 /// reads it by name. The two shared gates are named where a run meets
@@ -1627,7 +1655,8 @@ const STAGE_ORDER: &[&str] = &[
     "## Post-flight",
 ];
 
-/// SATISFIES skill-format:the-manual-follows-the-stage-order
+/// VERIFIES distribution:a-skill-plans-before-it-acts
+/// VERIFIES skill-format:the-manual-follows-the-stage-order
 #[test]
 fn every_manual_follows_the_stage_order() {
     for (dir, text) in skill_dirs() {
@@ -1681,7 +1710,8 @@ fn the_setup_gate_names_only_tasks_whose_file_exists() {
     }
 }
 
-/// SATISFIES distribution:a-skill-checks-its-host-before-it-plans
+/// VERIFIES distribution:a-skill-plans-before-it-acts
+/// VERIFIES distribution:a-skill-checks-its-host-before-it-plans
 ///
 /// The shared artifacts are files, carried by the payload and installed
 /// into every package, so correcting one corrects every skill under every
@@ -1768,7 +1798,7 @@ fn the_setup_skill_stages_before_it_compares() {
     );
 }
 
-/// SATISFIES staging:the-operator-owns-acquisition
+/// VERIFIES staging:the-operator-owns-acquisition
 ///
 /// The task proposes, the operator picks, and the answer lands in the
 /// manager file every contributor shares. A host install records nothing.
@@ -1913,7 +1943,7 @@ fn the_provision_task_names_no_sdd_verb_before_it_gets_sdd() {
     }
 }
 
-/// SATISFIES docs-discovery:an-instance-is-routed-to-the-index
+/// VERIFIES docs-discovery:an-instance-is-routed-to-the-index
 #[test]
 fn every_skill_routes_to_a_topic_and_restates_no_catalog_entry() {
     use spec_driven_docs::domain::docs_catalog::{CATALOG, Target};
@@ -1947,7 +1977,6 @@ fn the_payload_carries_two_skills() {
     );
 }
 
-/// SATISFIES distribution:skills-are-part-of-the-payload
 #[test]
 fn every_sdd_invocation_a_skill_cites_names_a_real_subcommand() {
     let subcommands = spec_driven_docs::cli::subcommand_names();
@@ -1987,8 +2016,6 @@ fn every_sdd_invocation_a_skill_cites_names_a_real_subcommand() {
     }
 }
 
-/// SATISFIES distribution:skills-are-part-of-the-payload
-///
 /// The install manages the `AGENTS.md` documentation block now, so the skill
 /// defers to `sdd init` rather than hand-copying a section that would drift.
 #[test]
@@ -2056,7 +2083,7 @@ fn payload_files() -> Vec<(String, String)> {
         .collect()
 }
 
-/// SATISFIES distribution:the-payload-names-no-other-project
+/// VERIFIES distribution:the-payload-names-no-other-project
 #[test]
 fn the_embedded_payload_names_no_other_project() {
     // This project's own home is not another project. The owner's account
@@ -2344,7 +2371,7 @@ fn a_human_procedure_carries_no_command() {
     assert_eq!(verification_command("``rg -o 'x' .``"), Some("rg -o 'x' ."));
 }
 
-/// SATISFIES distribution:a-seeded-rule-runs-no-canon-command
+/// VERIFIES distribution:a-seeded-rule-runs-no-canon-command
 #[test]
 fn a_seeded_rule_runs_no_canon_command() {
     let seeds: Vec<&str> = spec_driven_docs::domain::profile::ProfileId::KnowledgeBase
@@ -2435,7 +2462,7 @@ fn declared_sources() -> Vec<Source> {
     rows
 }
 
-/// SATISFIES release:third-party-notices-travel-with-the-payload
+/// VERIFIES release:third-party-notices-travel-with-the-payload
 #[test]
 fn the_notice_names_the_resolved_revision_and_terms() {
     let notice = read("THIRD_PARTY_NOTICES.md");
@@ -2462,7 +2489,7 @@ fn the_notice_names_the_resolved_revision_and_terms() {
     );
 }
 
-/// SATISFIES release:third-party-notices-travel-with-the-payload
+/// VERIFIES release:third-party-notices-travel-with-the-payload
 ///
 /// The crate excludes neither the notice nor the license, so both ship in the
 /// packaged crate.
@@ -2510,7 +2537,7 @@ fn names_whole_word(line: &str, term: &str) -> bool {
     })
 }
 
-/// SATISFIES distribution:a-declared-location-is-named-by-its-variable
+/// VERIFIES distribution:a-declared-location-is-named-by-its-variable
 ///
 /// The corpus names each declared location by its variable and nothing else.
 #[test]
@@ -2541,7 +2568,7 @@ fn a_retired_word_is_matched_as_a_word_rather_than_a_substring() {
     assert!(!names_whole_word("a preworkshop note", "workshop"));
 }
 
-/// SATISFIES distribution:a-declared-location-is-named-by-its-variable
+/// VERIFIES distribution:a-declared-location-is-named-by-its-variable
 ///
 /// A concrete candidate path has one home: the paths section of the status
 /// report, which proposes a directory only where the target already holds
@@ -2549,9 +2576,11 @@ fn a_retired_word_is_matched_as_a_word_rather_than_a_substring() {
 /// editing a chapter, a spec, a template, or a skill.
 #[test]
 fn a_concrete_declared_path_appears_in_no_authored_prose() {
+    use spec_driven_docs::domain::paths::DOCS_SCRATCH_LEAVES;
+
     for (relative, text) in authored_prose() {
         for (index, line) in text.lines().enumerate() {
-            if !line.contains(".docs-scratch") {
+            if !DOCS_SCRATCH_LEAVES.iter().any(|leaf| line.contains(leaf)) {
                 continue;
             }
             // `.gitignore` is this repository's own declaration rather than
@@ -2695,7 +2724,7 @@ fn without_json_examples(text: &str) -> String {
     kept.join("\n")
 }
 
-/// SATISFIES distribution:a-declared-location-is-named-by-its-variable
+/// VERIFIES distribution:a-declared-location-is-named-by-its-variable
 ///
 /// The moved text is the binary's own output, which a skill quotes byte for
 /// byte, so its spelling is the report's and not a restatement.
@@ -2767,7 +2796,6 @@ fn production_rust() -> Vec<(String, String)> {
     files
 }
 
-/// SATISFIES distribution:a-declared-location-is-named-by-its-variable
 #[test]
 fn every_control_path_constant_has_one_declaration() {
     let declared = declared_control_paths();
@@ -2790,7 +2818,7 @@ fn every_control_path_constant_has_one_declaration() {
     }
 }
 
-/// SATISFIES distribution:a-skill-package-is-self-contained
+/// VERIFIES distribution:a-skill-package-is-self-contained
 ///
 /// A skill names a supporting file the way the package lands it, relative to
 /// the skill's own root. A shared artifact renamed without its references
@@ -2811,6 +2839,30 @@ fn every_skill_names_its_gates_relative_to_its_own_root() {
             !references.is_empty(),
             "{dir}: the package carries no references"
         );
+        // No file of the package reaches past the package: not through a
+        // parent, not into an authored root, and not to a reference the
+        // package lacks. A landed copy that a skill quotes from the binary's
+        // own output is no reference.
+        for (path, bytes) in &package {
+            let text = std::str::from_utf8(bytes)
+                .unwrap()
+                .replace(spec_driven_docs::landing::guidance::MOVED, "");
+            for outside in ["../", "skill-shared/", "skills/"] {
+                assert!(!text.contains(outside), "{dir}/{path} names {outside}");
+            }
+            for (at, _) in text.match_indices(&format!("{SKILL_REFERENCES_DIR}/")) {
+                let named: String = text[at..]
+                    .chars()
+                    .take_while(|c| c.is_ascii_alphanumeric() || "-_./".contains(*c))
+                    .collect();
+                let named = named.trim_end_matches('.');
+                assert!(
+                    named == format!("{SKILL_REFERENCES_DIR}/")
+                        || references.iter().any(|held| held == named),
+                    "{dir}/{path} names {named}, which the package lacks"
+                );
+            }
+        }
         for (relative, _) in &package {
             assert!(
                 relative == SKILL_FILE || relative.starts_with(&format!("{SKILL_REFERENCES_DIR}/")),
@@ -2823,10 +2875,6 @@ fn every_skill_names_its_gates_relative_to_its_own_root() {
                 "{dir}: does not name {reference}, which its package carries"
             );
         }
-        assert!(
-            !text.contains("skills/shared"),
-            "{dir}: still names the retired shared root"
-        );
     }
 }
 
@@ -2860,9 +2908,52 @@ fn the_declaration_is_the_projection_this_release_lands() {
     }
 }
 
-/// SATISFIES distribution:the-payload-roots-are-declared-once
+/// VERIFIES distribution:the-payload-roots-are-declared-once
+///
+/// The build script takes the roots from the declaration and spells none of
+/// its own. This suite imports the same constant, and a unit test holds the
+/// embedded statics to it.
 #[test]
-fn the_declaration_roots_equal_the_payload_roots() {
+fn the_build_script_reads_the_declared_roots() {
+    let build = read("build.rs");
+    for line in [
+        "include!(\"src/payload_roots.rs\");",
+        "for dir in PAYLOAD_ROOTS.iter()",
+    ] {
+        assert!(
+            build
+                .lines()
+                .any(|held| held.trim_start().starts_with(line)),
+            "build.rs lost '{line}'"
+        );
+    }
+    for root in PAYLOAD_ROOTS {
+        assert!(
+            !build.contains(&format!("\"{root}\"")),
+            "build.rs spells {root}, which src/payload_roots.rs declares"
+        );
+    }
+}
+
+/// VERIFIES distribution:instances-operate-offline
+///
+/// No production file opens a socket, and one adapter alone asks `git` for
+/// a remote. What a dependency does is a review question.
+#[test]
+fn only_the_tracking_adapter_reaches_a_network() {
+    for (relative, text) in production_rust() {
+        for socket in ["std::net", "TcpStream", "UdpSocket", "ToSocketAddrs"] {
+            assert!(!text.contains(socket), "{relative} names {socket}");
+        }
+        assert!(
+            relative == "src/adapters/git.rs" || !text.contains("\"ls-remote\""),
+            "{relative} asks a remote"
+        );
+    }
+}
+
+#[test]
+fn every_projected_source_lies_under_a_payload_root() {
     use spec_driven_docs::domain::profile::DECLARATION;
 
     for entry in DECLARATION.managed.iter().chain(&DECLARATION.adopted) {
@@ -2881,7 +2972,7 @@ fn the_declaration_roots_equal_the_payload_roots() {
     }
 }
 
-/// SATISFIES staging:the-operator-owns-acquisition
+/// VERIFIES staging:the-operator-owns-acquisition
 ///
 /// A landing verb that took a release as an argument would be answering a
 /// question the operator's own project manager already answered.
@@ -2910,7 +3001,7 @@ fn no_landing_verb_takes_a_release() {
     }
 }
 
-/// SATISFIES staging:the-operator-owns-acquisition
+/// VERIFIES staging:the-operator-owns-acquisition
 ///
 /// One function owns every byte a landing writes, and it reads this
 /// binary's own sources. A service that rendered bytes of its own would be
@@ -3224,7 +3315,7 @@ fn every_glossary_term_names_its_owning_chapter() {
     assert!(rows > 40, "the glossary rows did not parse: {rows} found");
 }
 
-/// SATISFIES docs-discovery:one-catalog-describes-every-served-document
+/// VERIFIES docs-discovery:one-catalog-describes-every-served-document
 #[test]
 fn every_shelf_document_has_exactly_one_catalog_entry() {
     use spec_driven_docs::domain::docs_catalog::CATALOG;
@@ -3253,7 +3344,7 @@ fn every_shelf_document_has_exactly_one_catalog_entry() {
     }
 }
 
-/// SATISFIES docs-discovery:one-catalog-describes-every-served-document
+/// VERIFIES docs-discovery:one-catalog-describes-every-served-document
 #[test]
 fn no_catalog_entry_is_orphaned() {
     use spec_driven_docs::domain::docs_catalog::{CATALOG, Target};
@@ -3286,13 +3377,17 @@ fn no_catalog_entry_is_orphaned() {
     }
 }
 
-/// SATISFIES docs-discovery:an-instance-is-routed-to-the-index
+/// VERIFIES docs-discovery:an-instance-is-routed-to-the-index
 #[test]
 fn the_managed_documentation_block_names_the_index_verb_and_stays_within_its_budget() {
     let snippet = read("instance/snippets/AGENTS-docs.md");
-    assert!(
-        snippet.contains("sdd docs"),
-        "the managed documentation block names no reader verb"
+    assert_eq!(
+        snippet
+            .lines()
+            .filter(|line| line.contains("sdd docs"))
+            .count(),
+        1,
+        "the managed documentation block names the index verb in one line"
     );
     let lines = snippet.lines().filter(|line| !line.is_empty()).count();
     assert!(
@@ -3301,7 +3396,30 @@ fn the_managed_documentation_block_names_the_index_verb_and_stays_within_its_bud
     );
 }
 
-/// SATISFIES release:the-binary-builds-for-every-declared-target
+/// VERIFIES docs-discovery:an-instance-is-routed-to-the-index
+#[test]
+fn no_digest_and_no_delivered_block_copies_a_catalog_summary() {
+    use spec_driven_docs::domain::docs_catalog::CATALOG;
+
+    for digest in [
+        "AGENTS.md",
+        "method/AGENTS.md",
+        "comparison-docs/AGENTS.md",
+        "instance/snippets/AGENTS-docs.md",
+        "templates/TEMPLATE-agents-digest.md",
+    ] {
+        let text = read(digest);
+        for topic in &CATALOG.topics {
+            assert!(
+                !text.contains(&topic.summary),
+                "{digest} copies the summary of '{}'; route to the topic instead",
+                topic.id
+            );
+        }
+    }
+}
+
+/// VERIFIES release:the-binary-builds-for-every-declared-target
 ///
 /// One target is declared, and the ordinary required pull-request job
 /// compiles it, so the compiler is the evidence that every declared target
@@ -3376,7 +3494,7 @@ fn the_declaration_names_one_target_and_the_crate_refuses_the_rest() {
     );
 }
 
-/// SATISFIES release:the-binary-builds-for-every-declared-target
+/// VERIFIES release:the-binary-builds-for-every-declared-target
 ///
 /// The Nix output set is the second half of the support boundary, and the
 /// document scan cannot hold it: a reintroduced `eachDefaultSystem` names no
@@ -3450,7 +3568,7 @@ fn the_flake_declares_one_system() {
     );
 }
 
-/// SATISFIES release:the-binary-builds-for-every-declared-target
+/// VERIFIES release:the-binary-builds-for-every-declared-target
 ///
 /// The support boundary is also a claim, and a claim outlives the code that
 /// made it. This walks the live product surface for an artifact the project
@@ -3521,7 +3639,7 @@ fn no_live_document_advertises_a_retired_artifact() {
     }
 }
 
-/// SATISFIES release:the-binary-builds-for-every-declared-target
+/// VERIFIES release:the-binary-builds-for-every-declared-target
 ///
 /// The generated workflow is the file the forge executes, so it gets its own
 /// check rather than an exemption. The pinned generator computes the build
@@ -3547,7 +3665,10 @@ fn the_generated_workflow_names_no_unsupported_artifact() {
     }
 }
 
-/// SATISFIES release:a-machine-scope-recipe-drops-a-session-variable
+/// VERIFIES release:a-machine-scope-recipe-drops-a-session-variable
+///
+/// The step runs here against a stub `sdd`, with the variable set as a
+/// session wrapper sets it.
 ///
 /// The whole behavior is two words in a recipe, so a refactor that tidies the
 /// recipe removes it silently and every other test stays green: the binary
@@ -3555,9 +3676,8 @@ fn the_generated_workflow_names_no_unsupported_artifact() {
 /// variable everywhere else. This is the only thing standing between a
 /// machine-scope cleanup and one terminal's isolated configuration directory.
 ///
-/// The variable is matched by name rather than by the whole `env` prefix, so
-/// a later recipe that drops it another way still passes. What must not
-/// happen is the skill step reaching `sdd` with the value inherited.
+/// What the stub receives is judged and not the text of the line, so a later
+/// recipe that drops the variable another way still passes.
 #[test]
 fn the_cleanup_recipe_drops_the_session_configuration_variable() {
     let justfile = read("justfile");
@@ -3565,8 +3685,28 @@ fn the_cleanup_recipe_drops_the_session_configuration_variable() {
         .lines()
         .find(|line| line.contains("sdd skill uninstall"))
         .unwrap_or_else(|| panic!("the uninstall recipe no longer runs sdd skill uninstall"));
-    assert!(
-        line.contains("CLAUDE_CONFIG_DIR"),
+    let stub = tempfile::tempdir().unwrap();
+    let sdd = stub.path().join("sdd");
+    std::fs::write(
+        &sdd,
+        "#!/bin/sh\nprintf '%s %s' \"${CLAUDE_CONFIG_DIR-unset}\" \"$*\"\n",
+    )
+    .unwrap();
+    std::fs::set_permissions(&sdd, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
+    let path = format!(
+        "{}:{}",
+        stub.path().display(),
+        std::env::var("PATH").unwrap_or_default()
+    );
+    let output = std::process::Command::new("sh")
+        .args(["-c", line.trim()])
+        .env("PATH", path)
+        .env("CLAUDE_CONFIG_DIR", "/session")
+        .output()
+        .unwrap();
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "unset skill uninstall --apply",
         "the uninstall recipe inherits CLAUDE_CONFIG_DIR, so a run inside a session \
          wrapper would target that one terminal rather than the user's own roots: {line}"
     );

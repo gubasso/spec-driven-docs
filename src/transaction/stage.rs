@@ -119,6 +119,7 @@ mod tests {
         Utf8PathBuf::from(dir.path().to_str().unwrap())
     }
 
+    /// VERIFIES staging:every-path-stays-under-the-target
     #[test]
     fn a_staged_file_sits_beside_its_destination_and_lands_by_rename() {
         let dir = tempfile::tempdir().unwrap();

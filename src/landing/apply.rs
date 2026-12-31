@@ -576,6 +576,7 @@ mod tests {
         .unwrap()
     }
 
+    /// VERIFIES staging:the-manifest-is-written-last
     #[test]
     fn a_landing_writes_every_destination_and_the_record_last() {
         let dir = tempfile::tempdir().unwrap();
@@ -851,6 +852,7 @@ mod tests {
         );
     }
 
+    /// VERIFIES staging:every-path-stays-under-the-target
     #[test]
     fn a_destination_reached_through_a_link_refuses() {
         let dir = tempfile::tempdir().unwrap();
@@ -865,20 +867,31 @@ mod tests {
         assert!(!target.join(MANIFEST_PATH).exists());
     }
 
+    /// VERIFIES staging:every-path-stays-under-the-target
     #[test]
-    fn a_destination_that_climbs_out_refuses() {
+    fn a_destination_outside_the_target_refuses() {
         let dir = tempfile::tempdir().unwrap();
-        let target = target(&dir);
-        let mut candidate = candidate();
-        candidate.destinations.push(Destination {
-            path: Utf8PathBuf::from("../escaped.md"),
-            bytes: b"x".to_vec(),
-            ownership: Ownership::Managed,
-            placement: Placement::WholeFile,
-            source: None,
-        });
+        let root = target(&dir);
+        let target = root.join("target");
+        std::fs::create_dir(&target).unwrap();
+        let outside = root.join("escaped.md");
+        for (path, refusal) in [
+            (Utf8Path::new("../escaped.md"), "climbs out"),
+            (outside.as_path(), "is absolute"),
+        ] {
+            let mut candidate = candidate();
+            candidate.destinations.push(Destination {
+                path: path.to_owned(),
+                bytes: b"x".to_vec(),
+                ownership: Ownership::Managed,
+                placement: Placement::WholeFile,
+                source: None,
+            });
 
-        let error = land(&target, &candidate, &Recorded::default()).unwrap_err();
-        assert!(error.to_string().contains("climbs out"), "{error}");
+            let error = land(&target, &candidate, &Recorded::default()).unwrap_err();
+            assert!(error.to_string().contains(refusal), "{error}");
+            assert!(!outside.exists(), "{path} was written");
+            assert!(!target.join(MANIFEST_PATH).exists());
+        }
     }
 }

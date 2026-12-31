@@ -26,6 +26,7 @@
   - [`distribution:a-seeded-rule-runs-no-canon-command` — A seeded rule runs no canon command](#distributiona-seeded-rule-runs-no-canon-command--a-seeded-rule-runs-no-canon-command)
   - [`distribution:the-declaration-is-seeded-once-and-then-owned` — The declaration is seeded once and then owned](#distributionthe-declaration-is-seeded-once-and-then-owned--the-declaration-is-seeded-once-and-then-owned)
   - [`distribution:a-delivered-configuration-serves-a-delivered-rule` — A delivered configuration serves a delivered rule](#distributiona-delivered-configuration-serves-a-delivered-rule--a-delivered-configuration-serves-a-delivered-rule)
+- [Unenforced](#unenforced)
 
 <!--TOC-->
 
@@ -45,7 +46,7 @@ The installer MUST record each installed file with its ownership class, destinat
 - WHEN the verifier reads the manifest
 - THEN it distinguishes managed drift from adopted reconciliation
 
-Verify: `cargo nextest run -E 'binary(cmd_verify) + binary(cmd_status)'`
+Verify: `cargo nextest run -E 'test(the_record_identifies_every_landed_file) + test(a_manifest_omitting_a_declared_projection_fails_red) + test(managed_drift_fails_red)'`
 
 ### `distribution:initialization-preserves-project-content` — Initialization preserves project content
 
@@ -69,7 +70,7 @@ The installed binary MUST verify and upgrade an instance without a network or ca
 - WHEN `sdd verify` and `sdd upgrade` run with no network
 - THEN they check hashes, the managed block, rule IDs, and the binary's own version against the manifest, from the payload the binary carries
 
-Verify: `cargo nextest run -E 'binary(cmd_verify) + binary(cmd_upgrade)'`
+Verify: `cargo nextest run -E 'test(every_instance_verb_runs_alone) + test(only_the_tracking_adapter_reaches_a_network)'`, and a reviewer confirms that no dependency of the crate opens a network connection
 
 ### `distribution:upgrade-conflicts-are-atomic` — Upgrade conflicts are atomic
 
@@ -93,13 +94,11 @@ The distribution MUST embed every skill authored under `skills/`, so a binary ca
 - WHEN the binary is built
 - THEN `sdd skill list` names it and `sdd skill show` prints it byte-identical to the authored file
 
-Verify: `cargo nextest run -E 'binary(cmd_skill)'`
+Verify: `cargo nextest run -E 'test(the_binary_carries_every_authored_skill)'`
 
 ### `distribution:a-skill-has-one-owner` — A skill has one owner
 
-The landing MUST own every skill at instance scope, so `sdd init` and `sdd upgrade` write each skill into the instance and no verb of this distribution writes a skill under the home directory.
-
-An agent resolves a skill by name, and a second copy under one name is a second entry offering the same skill. The copy that matches the pin of the project is the one the instance carries, so a home copy is the one that goes. The record of the instance states the version in `canon_version`, and a skill file carries no version stamp.
+The landing MUST own every skill at instance scope, so `sdd init` and `sdd upgrade` write each skill into the instance and no verb of this distribution writes a skill under the home directory. An agent resolves a skill by name, and a second copy under one name is a second entry offering the same skill. The copy that matches the pin of the project is the one the instance carries, so a home copy is the one that goes. The record of the instance states the version in `canon_version`, and a skill file carries no version stamp.
 
 #### Scenario: A project is initialized on a host that holds no skill
 
@@ -161,7 +160,7 @@ Every skill MUST carry only the portable Agent Skills frontmatter fields, a `nam
 - WHEN the canon test suite runs
 - THEN the conformance test fails and names the offending field
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(every_skill_carries_the_portable_frontmatter) + test(every_manual_stays_within_12000_characters) + test(every_reference_file_stays_within_32000_characters)'`
 
 ### `distribution:a-landing-classifies-its-target-first` — A landing classifies its target first
 
@@ -185,7 +184,7 @@ Every skill MUST direct the agent to run the shared pre-flight gate, which obser
 - WHEN the agent follows the skill's opening section
 - THEN the pre-flight still runs, because the task's steps have the same dependencies whatever the request says. Only the plan gate's approval turn is skipped
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(every_skill_routes_to_the_pre_flight_first_and_names_the_plan_gate) + test(the_payload_carries_both_shared_gates)'`
 
 ### `distribution:the-doctor-names-a-shadowing-user-copy` — The doctor names a shadowing user copy
 
@@ -211,13 +210,11 @@ Every skill MUST open its body, after its opening paragraph, with one section th
 - WHEN the canon test suite runs
 - THEN the conformance test fails naming the skill, because an agent acts on the first instruction it reads
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(every_skill_routes_to_the_pre_flight_first_and_names_the_plan_gate) + test(the_payload_carries_both_shared_gates) + test(every_reference_link_carries_its_condition) + test(every_manual_follows_the_stage_order)'`
 
 ### `distribution:skill-uninstall-removes-only-what-it-wrote` — Skill uninstall removes only what it wrote
 
-When run without `--apply`, `sdd skill uninstall` MUST list every removal and delete nothing. When applied, it MUST remove a file only where its current digest equals the one the receipt records, and MUST name every file it keeps with the reason. It MUST remove a package directory only once nothing else is left in it.
-
-The verb cleans the home of the copies that earlier releases installed there. It reads a receipt of every schema those releases wrote, honors the variable that relocates the Claude configuration directory, and holds the user-scope lock for its whole run.
+When run without `--apply`, `sdd skill uninstall` MUST list every removal and delete nothing. When applied, it MUST remove a file only where its current digest equals the one the receipt records, and MUST name every file it keeps with the reason. It MUST remove a package directory only once nothing else is left in it. The verb cleans the home of the copies that earlier releases installed there. It reads a receipt of every schema those releases wrote, honors the variable that relocates the Claude configuration directory, and holds the user-scope lock for its whole run.
 
 A skill root that is itself a link MUST be read at the directory it reaches, two roots that reach one directory MUST count as one, and a receipt path spelled through the link MUST count as the same file. A path below a root that cannot be removed through, such as a link, MUST stay and be named as kept, and it MUST NOT stop the removal of any other file. An applied run that kept such a path MUST exit 73 after its removals.
 
@@ -245,7 +242,7 @@ Every skill package MUST be one directory holding `SKILL.md`, and under `referen
 - WHEN the landed package is read
 - THEN it holds `SKILL.md` and a `references/` directory carrying the skill's own reference files and both gates, so the skill resolves each the way the format resolves a supporting file
 
-Verify: `cargo nextest run -E 'binary(cmd_skill) | test(a_skill_reference_lands_beside_the_shared_artifacts)'`
+Verify: `cargo nextest run -E 'test(every_skill_names_its_gates_relative_to_its_own_root) + test(a_skill_reference_lands_beside_the_shared_artifacts) + test(a_name_both_sources_claim_fails_the_package)'`
 
 ### `distribution:the-payload-names-no-other-project` — The payload names no other project
 
@@ -257,19 +254,19 @@ The author MUST keep every embedded payload root free of the name of any project
 - WHEN the canon test suite runs
 - THEN the check fails naming the file and the term, because a reader who lacks that project meets a reference they cannot follow
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(the_embedded_payload_names_no_other_project)'`, and a reviewer confirms that each project, repository, and organization that the payload names is this one or a documented integration
 
 ### `distribution:a-declared-location-is-named-by-its-variable` — A declared location is named by its variable
 
-The author MUST keep the retired name of a declared location out of the authored corpus. A path the binary reports MUST be named by the report rather than restated, so no skill and no chapter spells one.
+The author MUST keep the retired name of a declared location out of the authored corpus. A declared location whose place can differ from project to project MUST be named by its variable or by the report rather than restated, so no skill and no chapter spells one. Such a location is one that a project chooses, as it chooses its docs scratch. `.spec-driven-docs/config.yaml` has the same place in every project, and a profile fixes the documentation root, so a chapter can spell either one.
 
 #### Scenario: A chapter reintroduces the docs scratch's old fixed path
 
-- GIVEN a chapter edited to name the retired directory, or a skill edited to spell a path the status report carries
+- GIVEN a chapter edited to name the retired directory, or edited to spell a directory that the status report offers for the docs scratch
 - WHEN the canon test suite runs
 - THEN the check fails naming the file and the path, because a corpus that fixes the location has taken the declaration back
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(the_authored_corpus_names_no_retired_location_term) + test(a_concrete_declared_path_appears_in_no_authored_prose) + test(no_skill_spells_a_path_the_binary_reports)'`
 
 ### `distribution:the-payload-roots-are-declared-once` — The payload roots are declared once
 
@@ -281,7 +278,7 @@ The author MUST declare the embedded payload roots in one place that the binary,
 - WHEN the canon suite scans the payload for what it must not carry
 - THEN the scan walks a list that no longer describes the payload, so the root ships unscanned unless one declaration feeds all three
 
-Verify: `cargo nextest run -E 'kind(lib)'`
+Verify: `cargo nextest run -E 'test(the_embedded_roots_are_the_declared_payload_roots) + test(the_build_script_reads_the_declared_roots)'`
 
 ### `distribution:a-seeded-rule-runs-no-canon-command` — A seeded rule runs no canon command
 
@@ -293,7 +290,7 @@ Where a spec is seeded into an instance, the author MUST keep `cargo` and `just`
 - WHEN the canon test suite runs
 - THEN the check fails naming the spec and the command, because the adopter reads an unrunnable verification as work it owes
 
-Verify: `cargo nextest run -E 'binary(canon)'`
+Verify: `cargo nextest run -E 'test(a_seeded_rule_runs_no_canon_command)'`
 
 ### `distribution:the-declaration-is-seeded-once-and-then-owned` — The declaration is seeded once and then owned
 
@@ -307,7 +304,7 @@ The boundary is the actor, not the file. An automatic write to an adopted file d
 - WHEN `sdd upgrade` runs
 - THEN the upgrade neither conflicts on the file nor drops the reservation, because the declaration is adopted rather than managed and the block is rendered rather than hand-edited
 
-Verify: `prek run cargo-nextest --all-files --hook-stage pre-push`
+Verify: `cargo nextest run -E 'test(an_edited_declaration_survives_every_landing_and_shapes_the_block) + test(a_declaration_without_the_writing_style_key_upgrades_as_builtin)'`
 
 ### `distribution:a-delivered-configuration-serves-a-delivered-rule` — A delivered configuration serves a delivered rule
 
@@ -320,3 +317,12 @@ Every configuration file the payload lands or seeds MUST set only what a deliver
 - THEN the seed fails on a default the payload never chose, so the adopter cannot commit the landing and reaches for the repairs the method forbids
 
 Verify: `cargo nextest run -E 'binary(cmd_landed_tree)'`
+
+## Unenforced
+
+No command decides these rules, or a command decides only part of each. A reviewer confirms the rest.
+
+| Rule                                              | Reviewer confirms                                                                                         |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `distribution:instances-operate-offline`          | No dependency of the crate opens a network connection                                                     |
+| `distribution:the-payload-names-no-other-project` | Each project, repository, and organization that the payload names is this one or a documented integration |

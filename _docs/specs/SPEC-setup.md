@@ -94,7 +94,7 @@ Verify: `cargo nextest run -E 'binary(cmd_lint)'`
 - WHEN `sdd migrate inventory --json` runs
 - THEN each record reads `decision` and `archived`, and the README reads `metadata` and `in-place`
 
-Verify: `cargo nextest run -E 'binary(cmd_migrate)'`
+Verify: `cargo nextest run -E 'test(inventory_lists_each_document_with_its_kind_and_placement)'`
 
 ### `setup:an-archive-moves-only-committed-documents` — An archive moves only committed documents
 

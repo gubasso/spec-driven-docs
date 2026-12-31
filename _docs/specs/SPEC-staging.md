@@ -24,7 +24,7 @@
   - [`staging:a-partial-failure-reports-what-it-completed` — A partial failure reports what it completed](#staginga-partial-failure-reports-what-it-completed--a-partial-failure-reports-what-it-completed)
   - [`staging:one-documentation-root-serves-the-run` — One documentation root serves the run](#stagingone-documentation-root-serves-the-run--one-documentation-root-serves-the-run)
   - [`staging:a-seed-lands-rendered-for-its-root` — A seed lands rendered for its root](#staginga-seed-lands-rendered-for-its-root--a-seed-lands-rendered-for-its-root)
-  - [`staging:owner-only-state-is-checked-on-linux` — Owner-only state is checked on Linux](#stagingowner-only-state-is-checked-on-linux--owner-only-state-is-checked-on-linux)
+- [Unenforced](#unenforced)
 
 <!--TOC-->
 
@@ -46,7 +46,7 @@ Acquisition is a project-manager act. A landing verb that resolves, fetches, or 
 - WHEN they look for a selector on `sdd init` or `sdd upgrade`
 - THEN there is none, and they install that release and run its own binary, because the release is the only honest witness of what it lands
 
-Verify: `cargo nextest run -E 'binary(cmd_init) + binary(cmd_upgrade) + binary(canon)'`
+Verify: `cargo nextest run -E 'test(no_landing_verb_offers_a_release_selector) + test(no_landing_verb_takes_a_release) + test(only_the_candidate_renders_the_bytes_a_landing_writes) + test(any_older_version_upgrades_mechanically) + test(the_provision_task_offers_each_method_and_records_the_answer)'`
 
 ### `staging:a-stage-writes-only-the-stage` — A stage writes only the stage
 
@@ -242,7 +242,7 @@ A record that describes a landing which did not finish is worse than no record, 
 - WHEN the failure is reported
 - THEN the previous manifest is still in place, so the next run reads the state that was actually recorded rather than a half-written claim
 
-Verify: `cargo nextest run -E 'binary(cmd_init) + binary(cmd_upgrade)'`
+Verify: `cargo nextest run -E 'test(a_landing_writes_every_destination_and_the_record_last) + test(an_upgrade_that_stops_partway_reports_what_it_completed) + test(the_record_identifies_every_landed_file)'`
 
 ### `staging:one-writer-holds-the-target` — One writer holds the target
 
@@ -256,7 +256,7 @@ The lock precedes the observation the run acts on, so the bytes a marked region 
 - WHEN a second `sdd upgrade --apply` starts against the same target
 - THEN the second refuses naming the holder, because two writers interleaving on one tree produce a state neither of them recorded
 
-Verify: `cargo nextest run -E 'binary(cmd_upgrade)'`
+Verify: `cargo nextest run -E 'test(a_landing_refuses_a_target_another_process_holds) + test(a_second_holder_is_refused_with_the_first_named) + test(two_targets_take_two_locks_and_neither_names_a_directory)'`, and a reviewer confirms that a landing takes the lock before it reads the target, and holds it for the whole run
 
 ### `staging:every-path-stays-under-the-target` — Every path stays under the target
 
@@ -270,7 +270,7 @@ A link, a parent traversal, and an absolute destination each refuse the run. The
 - WHEN the landing reaches that destination
 - THEN it refuses naming the path, because a tool that writes outside the tree it was pointed at has no boundary at all
 
-Verify: `cargo nextest run -E 'binary(cmd_init) + binary(canon)'`
+Verify: `cargo nextest run -E 'test(a_destination_reached_through_a_link_refuses) + test(a_destination_outside_the_target_refuses) + test(a_staged_file_sits_beside_its_destination_and_lands_by_rename)'`, and a reviewer confirms that the landing checks the path again immediately before each write and each deletion
 
 ### `staging:a-partial-failure-reports-what-it-completed` — A partial failure reports what it completed
 
@@ -312,16 +312,11 @@ A seed is copied once, so the landing is the one moment that knows the root it n
 
 Verify: `cargo nextest run -E 'binary(cmd_landed_tree) + binary(cmd_policy)'`
 
-### `staging:owner-only-state-is-checked-on-linux` — Owner-only state is checked on Linux
+## Unenforced
 
-Where this tool claims that host state is readable by its owner alone, it MUST prove that claim by reading the mode of the created path on the supported Linux target.
+No command decides these rules, or a command decides only part of each. A reviewer confirms the rest.
 
-The claim is bounded by the target the project supports. It is stated for no other filesystem and no other operating system, because a mode this tool never reads is a promise it never kept.
-
-#### Scenario: A confidentiality claim is added with a source-text check
-
-- GIVEN a rule claiming owner-only state, checked by grepping the source for a mode constant
-- WHEN the canon test suite runs
-- THEN the check fails, because the constant in the source proves what the author typed rather than what the filesystem holds
-
-Verify: `cargo nextest run -E 'binary(canon) + binary(cmd_stage)'`
+| Rule                                        | Reviewer confirms                                                                   |
+| ------------------------------------------- | ----------------------------------------------------------------------------------- |
+| `staging:one-writer-holds-the-target`       | A landing takes the lock before it reads the target, and holds it for the whole run |
+| `staging:every-path-stays-under-the-target` | The landing checks the path again immediately before each write and each deletion   |

@@ -165,7 +165,7 @@ fn a_directory_the_convention_does_not_own_is_judged_by_no_gate() {
 /// files explicitly, so an exclude that only applied to a walk would be an
 /// exclude that never applied at all.
 ///
-/// SATISFIES release:a-delivered-gate-reads-what-the-convention-owns
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
 #[test]
 fn an_excluded_path_passed_on_the_command_line_is_not_judged() {
     let fixture = Fixture::new();
@@ -203,7 +203,7 @@ fn an_excluded_path_passed_on_the_command_line_is_not_judged() {
 /// The same guarantee by the other route, where the gate finds the path
 /// itself rather than being handed it.
 ///
-/// SATISFIES release:a-delivered-gate-reads-what-the-convention-owns
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
 #[test]
 fn an_excluded_path_a_gate_walks_to_is_not_judged() {
     let fixture = Fixture::new();
@@ -227,6 +227,8 @@ fn an_excluded_path_a_gate_walks_to_is_not_judged() {
         .success();
 }
 
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
+///
 /// A filter bounds what a gate judges, never what it reads to know what to
 /// judge. Excluding the records would otherwise be an off switch.
 #[test]
@@ -1076,4 +1078,48 @@ fn a_trailing_section_fails_the_gate() {
             "FAIL docs-specs:a-spec-follows-the-heading-shape _docs/specs/SPEC-sample.md:21: `## Unenforced rules` follows the requirements; rename it to `## Unenforced`",
         ))
         .stdout(predicate::str::contains("WARN").not());
+}
+
+/// VERIFIES release:a-delivered-gate-reads-what-the-convention-owns
+///
+/// Every gate of the registry, over a tree many of them refuse: with every
+/// path excluded, none judges anything.
+#[test]
+fn no_gate_judges_a_path_its_filter_excludes() {
+    let fixture = Fixture::new();
+    fixture.install("knowledge-base");
+    let long = format!("# T\n\n{}", "A line,\nwrapped by hand.\n\n".repeat(200));
+    for path in [
+        "deep/AGENTS.md",
+        "method/long.md",
+        "_docs/specs/SPEC-broken.md",
+        "_docs/decisions/ADR-bad name.md",
+        "_docs/reference/known-issues/KI-broken.md",
+        "_docs/guides/long.md",
+    ] {
+        fixture.write(path, &long);
+    }
+    fixture.write("_docs/reference/tracking.yaml", "no registry\n");
+
+    let run = |gate: &str, extra: &[&str]| {
+        fixture
+            .cmd()
+            .args(["gate", gate])
+            .args(extra)
+            .current_dir(fixture.path())
+            .output()
+            .unwrap()
+    };
+    let mut refused = 0;
+    for gate in spec_driven_docs::gates::GATES {
+        let id = gate.id.to_string();
+        refused += usize::from(!run(&id, &[]).status.success());
+        let output = run(&id, &["--exclude", "**"]);
+        assert!(
+            output.status.success(),
+            "{id} judged an excluded path: {}",
+            String::from_utf8_lossy(&output.stdout)
+        );
+    }
+    assert!(refused > 5, "only {refused} gates refuse the tree");
 }

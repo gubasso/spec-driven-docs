@@ -363,6 +363,7 @@ fn a_dropped_skill_is_named_as_still_loading() {
     assert_eq!(fixture.read(skill), "edited\n");
 }
 
+/// VERIFIES staging:the-operator-owns-acquisition
 #[test]
 fn any_older_version_upgrades_mechanically() {
     let fixture = v1_instance();
@@ -1527,6 +1528,7 @@ fn stopped_upgrade(fixture: &Fixture, folder: &str) -> std::process::Output {
     output
 }
 
+/// VERIFIES staging:the-manifest-is-written-last
 /// VERIFIES staging:a-partial-failure-reports-what-it-completed
 ///
 /// The landing stops at a folder it cannot create, at a write into a folder
@@ -1691,4 +1693,64 @@ fn an_edit_after_a_stopped_upgrade_is_still_a_conflict() {
         ]
     );
     assert!(files(&fixture) == before, "the refused rerun wrote");
+}
+
+/// VERIFIES staging:one-writer-holds-the-target
+#[test]
+fn a_landing_refuses_a_target_another_process_holds() {
+    use sha2::Digest;
+    use spec_driven_docs::transaction::lock::Lock;
+
+    let fixture = Fixture::new();
+    fixture.install("codebase");
+    let target = std::fs::canonicalize(fixture.path()).unwrap();
+    let key = hex::encode(sha2::Sha256::digest(target.to_str().unwrap()));
+    let lock = fixture
+        .state_root()
+        .join(format!("spec-driven-docs/locks/{key}.lock"));
+    let held = Lock::exclusive(camino::Utf8Path::from_path(&lock).unwrap(), "landing").unwrap();
+    let before = files(&fixture);
+    let init = ["init", "--profile", "codebase", "--apply"];
+    for args in [&init[..], &["upgrade"]] {
+        fixture
+            .cmd()
+            .args(args)
+            .args(["--target", &fixture.target()])
+            .assert()
+            .code(73)
+            .stderr(predicate::str::contains(format!(
+                "is held by process {} (landing)",
+                std::process::id()
+            )));
+    }
+    assert!(files(&fixture) == before, "a refused landing wrote");
+    drop(held);
+    fixture.upgrade().assert().success();
+}
+
+/// VERIFIES distribution:instances-operate-offline
+///
+/// No program is on the `PATH`, so no verb can hand a request to another
+/// tool, and nothing tells the binary to stay offline.
+#[test]
+fn every_instance_verb_runs_alone() {
+    let fixture = older_instance(true);
+    let empty = tempfile::tempdir().unwrap();
+    let target = fixture.target();
+    for args in [
+        &["upgrade", "--target", &target][..],
+        &["verify", "--target", &target],
+        &["docs"],
+        &["method", "glossary"],
+        &["spec", "distribution"],
+        &["template", "adr"],
+    ] {
+        fixture
+            .cmd()
+            .args(args)
+            .env("PATH", empty.path())
+            .env_remove(support::OFFLINE.0)
+            .assert()
+            .success();
+    }
 }

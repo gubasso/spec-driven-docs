@@ -144,20 +144,33 @@ fn a_missing_topic_names_the_nearest_ids() {
         .stderr(predicate::str::contains("nearest:"));
 }
 
+/// VERIFIES docs-discovery:one-catalog-describes-every-served-document
 #[test]
 fn every_list_renders_its_summary_from_the_catalog() {
+    use spec_driven_docs::domain::docs_catalog::{CATALOG, Target};
+
     let fixture = Fixture::new();
-    for (shelf, name, summary) in [
-        ("method", "glossary", "resolved at the chapter that owns"),
-        ("spec", "distribution", "The ownership classes"),
-        ("template", "adr", "The sections a decision record carries"),
-    ] {
-        fixture
-            .cmd()
-            .args([shelf, "--list"])
-            .assert()
-            .success()
-            .stdout(predicate::str::contains(name))
-            .stdout(predicate::str::contains(summary));
+    let stdout = |args: &[&str]| {
+        let output = fixture.cmd().args(args).output().unwrap();
+        assert!(output.status.success(), "{args:?}");
+        String::from_utf8(output.stdout).unwrap()
+    };
+    let index = stdout(&["docs"]);
+    for topic in &CATALOG.topics {
+        assert!(
+            index.contains(&topic.summary),
+            "the index omits {}",
+            topic.id
+        );
+        let Target::Document { shelf, name } = &topic.target else {
+            continue;
+        };
+        let list = stdout(&[shelf.as_str(), "--list"]);
+        assert!(
+            list.lines()
+                .any(|line| line.contains(name.as_str()) && line.contains(&topic.summary)),
+            "{} --list does not describe {name} from the catalog",
+            shelf.as_str()
+        );
     }
 }

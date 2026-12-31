@@ -16,6 +16,7 @@ mod support;
 use predicates::prelude::*;
 use support::Fixture;
 
+/// VERIFIES release:third-party-notices-travel-with-the-payload
 #[test]
 fn third_party_prints_the_notice_offline() {
     let fixture = Fixture::new();
@@ -25,6 +26,7 @@ fn third_party_prints_the_notice_offline() {
         .env("HOME", "/nonexistent")
         .assert()
         .success()
+        .stdout(include_str!("../THIRD_PARTY_NOTICES.md"))
         .stdout(predicate::str::contains("SimpleEnglish"))
         .stdout(predicate::str::contains("i-have-adhd"))
         .stdout(predicate::str::contains(

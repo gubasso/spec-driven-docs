@@ -130,12 +130,29 @@ fn classification(fixture: &Fixture) -> String {
     report["classification"].as_str().unwrap().to_string()
 }
 
+/// VERIFIES setup:inventory-lists-every-document
 #[test]
 fn inventory_lists_each_document_with_its_kind_and_placement() {
+    use sha2::Digest;
+
     let fixture = corpus();
+    fixture.write("notes/idea.md", "# Idea\n");
+    let before = fixture.tree_digest();
     let report = json(&fixture, &["inventory"]);
+    assert_eq!(before, fixture.tree_digest(), "the inventory wrote");
     let documents = report["documents"].as_array().unwrap();
-    assert_eq!(documents.len(), 5);
+    assert_eq!(documents.len(), 6);
+    for entry in documents {
+        let path = entry["path"].as_str().unwrap();
+        let digest = hex::encode(sha2::Sha256::digest(fixture.read(path)));
+        assert_eq!(entry["sha256"], digest, "{path}");
+        let home = if path == "notes/idea.md" {
+            "unrecognized"
+        } else {
+            "recognized"
+        };
+        assert_eq!(entry["home"], home, "{path}");
+    }
     let readme = documents
         .iter()
         .find(|entry| entry["path"] == "README.md")

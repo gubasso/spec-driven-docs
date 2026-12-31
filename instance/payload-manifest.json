@@ -16,11 +16,11 @@
     },
     {
       "path": "_docs/specs/SPEC-distribution.md",
-      "sha256": "6644fd3be3edc2c37b8c7e0a2613d9416260c8d3d7baa9f08cb4e96bcadd3445"
+      "sha256": "a8db4d67f4de88c146f20cb39383b90411cf0a499cce9c51b867ee2f0755599d"
     },
     {
       "path": "_docs/specs/SPEC-docs-discovery.md",
-      "sha256": "dd9764a3496c7fbdcaa1366c84c1712ab93849ac33df7b24eb6fb3fce81b64e9"
+      "sha256": "19a375bab9f5f520376f4eb9045208f0f642fa028d51bdfa3ed2554373635078"
     },
     {
       "path": "_docs/specs/SPEC-docs-format.md",
@@ -48,15 +48,15 @@
     },
     {
       "path": "_docs/specs/SPEC-release.md",
-      "sha256": "6f5dc5023a4922d15ebaee3df1baf3b2f0f4e8cb6d72dcffc4ec4105b8402d41"
+      "sha256": "6eb600fc63d5fae87be17a563c387e2cd0d79b5a174ed7b10722f6fe9c87854b"
     },
     {
       "path": "_docs/specs/SPEC-setup.md",
-      "sha256": "11f093f0ac9f2c90085e66378be95cb6b78fe4223988827989e0903df1a60988"
+      "sha256": "9be6861a272c2ef2bf8cb2ebeba67d529d1f5b5427cc3cc3182b2b764c27c585"
     },
     {
       "path": "_docs/specs/SPEC-skill-format.md",
-      "sha256": "40175720bada2f514be83c1d07e0b7df3d010665c51934b9d661bddd15530ca1"
+      "sha256": "6f399f51c216f08c06b23826cead832590a676b63bb019d984dcacb9655565ac"
     },
     {
       "path": "_docs/specs/SPEC-spec-to-code.md",
@@ -64,7 +64,7 @@
     },
     {
       "path": "_docs/specs/SPEC-staging.md",
-      "sha256": "5f79ca5dd2b4b6b6218b73c86fe974c93987cfac356ea39be57dc8a32d86c449"
+      "sha256": "321e813712e0f7863da871320e07b4b2310014be28974a01a31075b209feced0"
     },
     {
       "path": "_docs/specs/SPEC-tracking/tracking.schema.json",

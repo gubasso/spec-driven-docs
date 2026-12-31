@@ -142,7 +142,7 @@ The author MUST keep the body of each `SKILL.md` at or below 12,000 characters, 
 - WHEN the canon test suite runs
 - THEN the check fails naming the skill and its count, and the procedure moves to a reference file
 
-Verify: `cargo nextest run -E 'test(every_manual_stays_within_12000_characters)'`
+Verify: `cargo nextest run -E 'test(every_manual_stays_within_12000_characters)'`, and a reviewer confirms that a body over 8,000 characters holds nothing that a reference file can hold
 
 ### `skill-format:a-reference-stays-within-32000-characters` — A reference stays within 32,000 characters
 
@@ -242,7 +242,7 @@ Claude Opus 4.5 and 4.6 over-trigger on aggressive wording written for earlier m
 - WHEN the canon test suite runs
 - THEN the check fails naming the word, and the rule rests on `sdd verify`, which already reports a managed edit
 
-Verify: `cargo nextest run -E 'test(no_skill_file_uses_capitals_for_emphasis) or test(the_capitals_contract_holds_its_cases)'`
+Verify: `cargo nextest run -E 'test(no_skill_file_uses_capitals_for_emphasis) or test(the_capitals_contract_holds_its_cases)'`, and a reviewer confirms that each rule that holds on every run rests on an `sdd` check or a test
 
 ### `skill-format:one-term-names-one-concept` — One term names one concept
 
@@ -284,20 +284,23 @@ The format caps the field at 1,024 characters, a host matches a skill by its des
 - WHEN the canon test suite runs
 - THEN the check fails, because a listing shows what a skill does before when to use it
 
-Verify: `cargo nextest run -E 'test(every_skill_description_says_what_then_when)'`
+Verify: `cargo nextest run -E 'test(every_skill_description_says_what_then_when)'`, and a reviewer confirms that the description is in the third person and puts its key terms first
 
 ## Unenforced
 
 These rules require review, because no command can judge what an instruction means.
 
-| Rule                                                        | Reviewer confirms                                                  |
-| ----------------------------------------------------------- | ------------------------------------------------------------------ |
-| `skill-format:the-manual-is-the-control-plane`              | `SKILL.md` holds only what binds every run                         |
-| `skill-format:a-fact-lives-in-one-file`                     | No fact appears in two files of one package                        |
-| `skill-format:an-instruction-is-one-checkable-action`       | Each step is one imperative action that names its exact command    |
-| `skill-format:the-structure-follows-the-content`            | Each list and table matches the shape of its content               |
-| `skill-format:prose-is-only-a-reason-that-changes-behavior` | Each prose clause is a reason that changes what the agent does     |
-| `skill-format:the-rule-that-matters-most-comes-first`       | The rules that bind every run come first, as standing instructions |
-| `skill-format:a-choice-offers-one-default`                  | Each choice names one default and its exception                    |
-| `skill-format:one-term-names-one-concept`                   | Each concept carries one term, and no line depends on its date     |
-| `skill-format:every-line-passes-the-deletion-test`          | Removing any line would change what the agent does                 |
+| Rule                                                        | Reviewer confirms                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `skill-format:the-manual-is-the-control-plane`              | `SKILL.md` holds only what binds every run                                |
+| `skill-format:a-fact-lives-in-one-file`                     | No fact appears in two files of one package                               |
+| `skill-format:an-instruction-is-one-checkable-action`       | Each step is one imperative action that names its exact command           |
+| `skill-format:the-structure-follows-the-content`            | Each list and table matches the shape of its content                      |
+| `skill-format:prose-is-only-a-reason-that-changes-behavior` | Each prose clause is a reason that changes what the agent does            |
+| `skill-format:the-rule-that-matters-most-comes-first`       | The rules that bind every run come first, as standing instructions        |
+| `skill-format:a-choice-offers-one-default`                  | Each choice names one default and its exception                           |
+| `skill-format:one-term-names-one-concept`                   | Each concept carries one term, and no line depends on its date            |
+| `skill-format:every-line-passes-the-deletion-test`          | Removing any line would change what the agent does                        |
+| `skill-format:a-manual-stays-within-12000-characters`       | A body over 8,000 characters holds nothing that a reference file can hold |
+| `skill-format:a-hard-rule-is-a-check-not-capitals`          | Each rule that holds on every run rests on an `sdd` check or a test       |
+| `skill-format:the-description-says-what-then-when`          | The description is in the third person and puts its key terms first       |

@@ -463,8 +463,6 @@ mod tests {
 
     /// The one-directional contract, asserted over every row: pre-commit's
     /// rendered selection matches everything the matcher judges.
-    ///
-    /// SATISFIES release:a-delivered-gate-reads-what-the-convention-owns
     #[test]
     fn the_rendered_pattern_is_a_superset_of_the_matcher() {
         use crate::domain::path_filter::{Layer, PathFilter, Pattern};
