@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.20.4](https://github.com/gubasso/spec-driven-docs/compare/v0.20.3...v0.20.4) - 2026-12-31
+
+### Fixed
+
+- *(landing)* Let a stopped upgrade run again
+
+### Other
+
+- *(coverage)* Prove each rule of this repository
+
 ## [0.20.3](https://github.com/gubasso/spec-driven-docs/compare/v0.20.2...v0.20.3) - 2026-12-30
 
 ### Added
