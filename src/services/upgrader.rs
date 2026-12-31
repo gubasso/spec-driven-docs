@@ -231,6 +231,10 @@ fn read_installed(target: &Utf8Path) -> Result<Installed, AppError> {
 /// the recorded ones and leaves it as the project's where they are not, so
 /// no edit is lost either way.
 ///
+/// Bytes that already equal the candidate's are no conflict: a landing that
+/// stopped partway leaves them, and the run that finishes it meets them.
+///
+/// SATISFIES staging:a-partial-failure-reports-what-it-completed
 /// SATISFIES staging:a-landing-retires-or-drops-what-it-stops-landing
 ///
 /// # Errors
@@ -241,11 +245,11 @@ fn conflicts_at(
     installed: &Installed,
     candidate: &crate::candidate::Candidate,
 ) -> Result<Vec<Conflict>, AppError> {
-    let lands = |destination: &Utf8Path| {
+    let landed = |destination: &Utf8Path| {
         candidate
             .destinations
             .iter()
-            .any(|landed| landed.path == destination)
+            .find(|landed| landed.path == destination)
     };
     let mut conflicts = Vec::new();
     let mut push = |path: &Utf8Path, kind| {
@@ -255,15 +259,16 @@ fn conflicts_at(
         });
     };
     for (destination, recorded) in &installed.managed {
-        if !lands(destination) {
+        let Some(landed) = landed(destination) else {
             continue;
-        }
+        };
         let file = target.join(destination);
         if !file.is_file() {
             push(destination, ConflictKind::MissingManagedFile);
             continue;
         }
-        if sha256_file(&file)? != *recorded {
+        let held = sha256_file(&file)?;
+        if held != *recorded && held != Sha256::of(&landed.bytes) {
             push(destination, ConflictKind::EditedManagedFile);
         }
     }
@@ -277,10 +282,28 @@ fn conflicts_at(
         let host = std::fs::read_to_string(&full)?;
         match crate::domain::marker::block_hash_with(&host, begin, end) {
             Some(present) if present == *recorded => {}
+            Some(present)
+                if landed(path)
+                    .and_then(|landed| std::str::from_utf8(&landed.bytes).ok())
+                    .and_then(|text| crate::domain::marker::block_hash_with(text, begin, end))
+                    == Some(present.clone()) => {}
             _ => push(path, ConflictKind::EditedManagedBlock),
         }
     }
     Ok(conflicts)
+}
+
+/// Whether a managed file or region holds bytes other than the recorded
+/// ones, so a landing at this version still has a record to write.
+fn record_is_behind(target: &Utf8Path, installed: &Installed) -> bool {
+    installed.managed.iter().any(|(destination, recorded)| {
+        sha256_file(&target.join(destination)).is_ok_and(|held| held != *recorded)
+    }) || installed.integration.iter().any(|(path, recorded)| {
+        let (begin, end) = markers_for(path.as_str());
+        std::fs::read_to_string(target.join(path)).is_ok_and(|host| {
+            crate::domain::marker::block_hash_with(&host, begin, end).as_ref() != Some(recorded)
+        })
+    })
 }
 
 /// Every destination the candidate lands that the landing would refuse,
@@ -484,6 +507,7 @@ pub fn upgrade(options: &UpgradeOptions) -> Result<UpgradeOutcome, AppError> {
     if old == new
         && installed.schema_current
         && !installed.adopted_moved
+        && !record_is_behind(&target, &installed)
         && options.replace.is_empty()
         && options.staged.is_none()
     {

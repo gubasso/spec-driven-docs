@@ -100,6 +100,15 @@ pub fn land(
         ..Outcome::default()
     };
 
+    let stopped = |failing: &Utf8Path, cause: &AppError, outcome: &Outcome| {
+        stopped(
+            failing,
+            cause,
+            outcome,
+            &refused_skill_packages(target, recorded),
+        )
+    };
+
     for destination in &candidate.destinations {
         let path = target.join(&destination.path);
         if std::fs::read(&path).is_ok_and(|held| held == destination.bytes) {
@@ -114,7 +123,7 @@ pub fn land(
             if std::fs::read(&path).is_ok_and(|held| held == destination.bytes) {
                 outcome.written.push(destination.path.clone());
             }
-            return Err(stopped(&error, &outcome));
+            return Err(stopped(&destination.path, &error, &outcome));
         }
         outcome.written.push(destination.path.clone());
     }
@@ -127,6 +136,7 @@ pub fn land(
         // by the bytes the record holds, never by the path alone.
         if let Some((_, kind)) = escapes(target, Utf8Path::new(&destination)) {
             return Err(stopped(
+                Utf8Path::new(&destination),
                 &AppError::Refused(format!("destination {kind}: {destination}")),
                 &outcome,
             ));
@@ -147,7 +157,13 @@ pub fn land(
                 outcome.removed.push(destination);
             }
             Err(source) if source.kind() == std::io::ErrorKind::NotFound => {}
-            Err(source) => return Err(stopped(&AppError::Io(source), &outcome)),
+            Err(source) => {
+                return Err(stopped(
+                    Utf8Path::new(&destination),
+                    &AppError::Io(source),
+                    &outcome,
+                ));
+            }
         }
     }
 
@@ -158,7 +174,7 @@ pub fn land(
         if std::fs::read(target.join(MANIFEST_PATH)).is_ok_and(|held| held == record) {
             outcome.written.push(Utf8PathBuf::from(MANIFEST_PATH));
         }
-        return Err(stopped(&error, &outcome));
+        return Err(stopped(Utf8Path::new(MANIFEST_PATH), &error, &outcome));
     }
     outcome.written.push(Utf8PathBuf::from(MANIFEST_PATH));
     Ok(outcome)
@@ -191,7 +207,18 @@ fn write_one(target: &Utf8Path, destination: &Utf8Path, bytes: &[u8]) -> Result<
 }
 
 /// The refusal a run that stopped partway carries.
-fn stopped(cause: &AppError, outcome: &Outcome) -> AppError {
+///
+/// It names the destination itself, because an I/O error of a folder or a
+/// rename names no path. `refused` is every package folder the rerun would
+/// refuse, because this run began it and no record names it.
+///
+/// SATISFIES staging:a-partial-failure-reports-what-it-completed
+fn stopped(
+    failing: &Utf8Path,
+    cause: &AppError,
+    outcome: &Outcome,
+    refused: &[String],
+) -> AppError {
     let mut finished: Vec<String> = Vec::new();
     if !outcome.written.is_empty() {
         let done: Vec<String> = outcome.written.iter().map(ToString::to_string).collect();
@@ -209,8 +236,16 @@ fn stopped(cause: &AppError, outcome: &Outcome) -> AppError {
     if finished.is_empty() {
         finished.push("nothing was written or removed".to_string());
     }
+    let rerun = if refused.is_empty() {
+        "running this again finishes the rest".to_string()
+    } else {
+        format!(
+            "running this again finishes the rest after you move aside {}, which no record attributes yet",
+            refused.join(", ")
+        )
+    };
     AppError::Refused(format!(
-        "the landing stopped: {cause}; {}, the previous record still stands, and running this again finishes the rest",
+        "the landing stopped at {failing}: {cause}; {}, the previous record still stands, and {rerun}",
         finished.join("; ")
     ))
 }

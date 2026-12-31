@@ -56,7 +56,7 @@ A managed file the release no longer lands is retired or dropped, wherever it li
 
 ## Honest failure
 
-There is no journal, no rollback, and no stored result. A run that stops partway leaves whole files, the previous record, a visible Git diff, and a command that runs again. It names the destinations that hold candidate bytes, and running it again finishes the rest.
+There is no journal, no rollback, and no stored result. A run that stops partway leaves whole files, the previous record, a visible Git diff, and a command that runs again. It names the destination it stopped at and the destinations that hold candidate bytes, and running it again finishes the rest. Where the run began a skill folder that no record attributes, it names that folder, and the rerun works after you move the folder aside.
 
 This tool claims no universal filesystem atomicity and no all-or-nothing guarantee. What it claims is that every file is whole at every moment, that the record never describes a landing which did not finish, and that a rerun is safe.
 

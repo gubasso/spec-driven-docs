@@ -16,7 +16,7 @@
     },
     {
       "path": "_docs/specs/SPEC-distribution.md",
-      "sha256": "47da0eb97a090092e8a49d9f77c51d15db5749b54202fa58b779cf66d8b37f36"
+      "sha256": "6644fd3be3edc2c37b8c7e0a2613d9416260c8d3d7baa9f08cb4e96bcadd3445"
     },
     {
       "path": "_docs/specs/SPEC-docs-discovery.md",
@@ -64,7 +64,7 @@
     },
     {
       "path": "_docs/specs/SPEC-staging.md",
-      "sha256": "44063a6ebb7315136bfeae13ce274130a4f143e00a417547114827da7db57432"
+      "sha256": "5f79ca5dd2b4b6b6218b73c86fe974c93987cfac356ea39be57dc8a32d86c449"
     },
     {
       "path": "_docs/specs/SPEC-tracking/tracking.schema.json",
@@ -256,7 +256,7 @@
     },
     {
       "path": "method/landing.md",
-      "sha256": "7436eefef04b578692ff789ddcd5aa59e4b66272d97d05f2c8584b6a51673794"
+      "sha256": "bb6f0ebb2e672ec9f2e4452aeaecd53e93ff700bb6210402e1e6a3a7c2b5e226"
     },
     {
       "path": "method/lifecycle.md",
@@ -320,7 +320,7 @@
     },
     {
       "path": "skill-shared/plan-gate.md",
-      "sha256": "0c2c27e08b5e254e58d9a289893c53dd48d9a3c3cb29124961d71a931ee08318"
+      "sha256": "5ce9cbd017438f32dc101119b2dde960df5d42c8310f1ee0cd2c7b2e3e2e2e85"
     },
     {
       "path": "skill-shared/pre-flight-gate.md",

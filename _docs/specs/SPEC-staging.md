@@ -276,7 +276,7 @@ Verify: `cargo nextest run -E 'binary(cmd_init) + binary(canon)'`
 
 Where a landing fails partway, it MUST report every path it observed itself complete, MUST leave the previous manifest in place, and MUST name the rerun that finishes the work.
 
-A reported rename failure is re-observed before it is believed, because a remote filesystem may have completed the rename it reported as failed. This tool states no universal filesystem atomicity and no all-or-nothing guarantee. What a partial run leaves is whole files, the previous record, a visible Git diff, and a command that runs again.
+A reported rename failure is re-observed before it is believed, because a remote filesystem may have completed the rename it reported as failed. This tool states no universal filesystem atomicity and no all-or-nothing guarantee. What a partial run leaves is whole files, the previous record, a visible Git diff, and a command that runs again. Where the run began a skill package folder that no record attributes, `distribution:an-unattributed-skill-folder-is-never-replaced` refuses that folder on the rerun, so the report names the folder to move aside first.
 
 #### Scenario: A landing loses permission halfway through
 
@@ -284,7 +284,7 @@ A reported rename failure is re-observed before it is believed, because a remote
 - WHEN the landing reaches it
 - THEN the report names the completed paths and the failing one, and the operator reads the rest from the Git diff
 
-Verify: `cargo nextest run -E 'binary(cmd_upgrade)'`
+Verify: `cargo nextest run -E 'test(an_upgrade_that_stops_partway_reports_what_it_completed) + test(a_first_landing_that_stops_partway_names_the_folder_the_rerun_refuses)'`
 
 ### `staging:one-documentation-root-serves-the-run` — One documentation root serves the run
 

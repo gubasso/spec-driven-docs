@@ -1450,3 +1450,245 @@ fn a_landed_agents_block_carries_the_pin_move_bullet_once() {
     let agents = fixture.read("AGENTS.md");
     assert_eq!(agents.matches(PIN_MOVE_BULLET).count(), 1, "{agents}");
 }
+
+/// Every file under the target outside `.git/`, by path relative to it.
+fn files(fixture: &Fixture) -> std::collections::BTreeMap<String, Vec<u8>> {
+    walkdir::WalkDir::new(fixture.path())
+        .into_iter()
+        .filter_entry(|entry| entry.file_name() != ".git")
+        .map(Result::unwrap)
+        .filter(|entry| entry.file_type().is_file())
+        .map(|entry| {
+            let path = entry.path().strip_prefix(fixture.path()).unwrap();
+            (
+                path.to_str().unwrap().to_string(),
+                std::fs::read(entry.path()).unwrap(),
+            )
+        })
+        .collect()
+}
+
+/// The paths a stopped landing lists after `label`, up to the next clause.
+fn listed(report: &str, label: &str) -> std::collections::BTreeSet<String> {
+    let Some((_, rest)) = report.split_once(label) else {
+        return std::collections::BTreeSet::new();
+    };
+    let end = rest
+        .find("; ")
+        .or_else(|| rest.find(", the previous record"));
+    rest[..end.unwrap()]
+        .split(", ")
+        .map(str::to_string)
+        .collect()
+}
+
+const RECORD: &str = ".spec-driven-docs/manifest.json";
+const PACKAGE: &str = ".claude/skills/sdd-write-docs";
+const RETIRED: [&str; 2] = [
+    ".claude/skills/old-a/SKILL.md",
+    ".claude/skills/old-b/SKILL.md",
+];
+
+/// An instance of an older release: every managed file holds older bytes the
+/// record vouches for, and two of them are retired since. Where `shipped` is
+/// false, that release did not ship [`PACKAGE`] yet.
+fn older_instance(shipped: bool) -> Fixture {
+    use sha2::Digest;
+    let fixture = Fixture::new();
+    fixture.install("codebase");
+    let mut record: serde_json::Value = serde_json::from_str(&fixture.read(RECORD)).unwrap();
+    let managed = record["managed_files"].as_array_mut().unwrap();
+    for path in RETIRED {
+        managed.push(serde_json::json!({ "source": path, "destination": path, "sha256": "" }));
+    }
+    if !shipped {
+        managed.retain(|entry| !entry["destination"].as_str().unwrap().starts_with(PACKAGE));
+        std::fs::remove_dir_all(fixture.path().join(PACKAGE)).unwrap();
+    }
+    for entry in managed {
+        fixture.write(entry["destination"].as_str().unwrap(), "older\n");
+        entry["sha256"] = hex::encode(sha2::Sha256::digest("older\n")).into();
+    }
+    record["canon_version"] = "0.16.0".into();
+    fixture.write(RECORD, &serde_json::to_string_pretty(&record).unwrap());
+    fixture
+}
+
+/// Run the upgrade while `folder` denies writes, so it stops there.
+fn stopped_upgrade(fixture: &Fixture, folder: &str) -> std::process::Output {
+    use std::os::unix::fs::PermissionsExt;
+    let folder = fixture.path().join(folder);
+    let mode = |bits| {
+        std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(bits)).unwrap();
+    };
+    mode(0o500);
+    let output = fixture.upgrade().output().unwrap();
+    mode(0o700);
+    output
+}
+
+/// VERIFIES staging:a-partial-failure-reports-what-it-completed
+///
+/// The landing stops at a folder it cannot create, at a write into a folder
+/// that denies it, and at a deletion. Each time, the report equals what
+/// changed on disk.
+#[test]
+fn an_upgrade_that_stops_partway_reports_what_it_completed() {
+    let [gone_first, gone_last] = RETIRED;
+    // The folder that denies writes, whether the older release shipped the
+    // package, and the path the landing cannot finish.
+    let cases = [
+        (".claude/skills", false, PACKAGE),
+        (PACKAGE, true, PACKAGE),
+        (".claude/skills/old-b", true, gone_last),
+    ];
+    for (denied, shipped, failing) in cases {
+        let fixture = older_instance(shipped);
+        let before = files(&fixture);
+        let output = stopped_upgrade(&fixture, denied);
+
+        let report = String::from_utf8(output.stderr).unwrap();
+        assert_eq!(output.status.code(), Some(73), "{denied}: {report}");
+        let after = files(&fixture);
+        let written: std::collections::BTreeSet<String> = after
+            .iter()
+            .filter(|(path, bytes)| before.get(*path) != Some(*bytes))
+            .map(|(path, _)| path.clone())
+            .collect();
+        let removed: std::collections::BTreeSet<String> = before
+            .keys()
+            .filter(|path| !after.contains_key(*path))
+            .cloned()
+            .collect();
+        assert!(!written.is_empty(), "{denied}: nothing landed first");
+        assert_eq!(
+            listed(&report, "hold candidate bytes: "),
+            written,
+            "{denied}: the report and the disk disagree"
+        );
+        assert_eq!(
+            listed(&report, "were removed: "),
+            removed,
+            "{denied}: the report and the disk disagree"
+        );
+        assert_eq!(removed.contains(gone_first), failing == gone_last);
+        assert!(
+            report.contains(&format!("the landing stopped at {failing}")),
+            "{denied}: the failing path is not named: {report}"
+        );
+        assert_eq!(after[RECORD], before[RECORD], "{denied}: the record moved");
+        assert!(
+            report.contains(
+                "the previous record still stands, and running this again finishes the rest"
+            ),
+            "{denied}: {report}"
+        );
+
+        fixture.upgrade().assert().success();
+        fixture
+            .cmd()
+            .args(["verify", "--target", &fixture.target()])
+            .assert()
+            .success();
+    }
+}
+
+/// VERIFIES staging:a-partial-failure-reports-what-it-completed
+///
+/// A first landing has no record, so the rerun refuses the skill folder the
+/// stopped run began. The message names that folder beside the rerun.
+#[test]
+fn a_first_landing_that_stops_partway_names_the_folder_the_rerun_refuses() {
+    use std::os::unix::fs::PermissionsExt;
+    let fixture = Fixture::new();
+    let init = || {
+        let mut command = fixture.cmd();
+        command.args(["init", "--target", &fixture.target()]);
+        command.args(["--profile", "codebase", "--apply"]);
+        command
+    };
+    let folder = fixture.path().join(".agents");
+    std::fs::create_dir(&folder).unwrap();
+    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o500)).unwrap();
+    let output = init().output().unwrap();
+    std::fs::set_permissions(&folder, std::fs::Permissions::from_mode(0o700)).unwrap();
+
+    let report = String::from_utf8(output.stderr).unwrap();
+    assert_eq!(output.status.code(), Some(73), "{report}");
+    assert!(
+        report.contains("the landing stopped at .agents/skills/"),
+        "{report}"
+    );
+    let written: std::collections::BTreeSet<String> = files(&fixture).into_keys().collect();
+    assert_eq!(listed(&report, "hold candidate bytes: "), written);
+    let (_, aside) = report.split_once("after you move aside ").unwrap();
+    let (aside, _) = aside
+        .split_once(", which no record attributes yet")
+        .unwrap();
+    for name in aside.split(", ") {
+        std::fs::remove_dir_all(fixture.path().join(name)).unwrap();
+    }
+    init().assert().success();
+}
+
+/// VERIFIES distribution:upgrade-conflicts-are-atomic
+///
+/// A managed file that holds the candidate's bytes under an older digest is
+/// a record to write, not a conflict and not a finished upgrade.
+#[test]
+fn candidate_bytes_under_a_stale_digest_are_recorded_at_the_current_version() {
+    let fixture = Fixture::new();
+    fixture.install("codebase");
+    let landed = fixture.read(RECORD);
+    let record: serde_json::Value = serde_json::from_str(&landed).unwrap();
+    let digest = record["managed_files"][0]["sha256"].as_str().unwrap();
+    fixture.write(RECORD, &landed.replace(digest, &"0".repeat(64)));
+    fixture.upgrade().assert().success();
+    assert!(fixture.read(RECORD).contains(digest));
+    fixture
+        .upgrade()
+        .assert()
+        .success()
+        .stdout(predicate::str::contains("OK already at"));
+}
+
+/// VERIFIES distribution:upgrade-conflicts-are-atomic
+///
+/// After a stopped run, the rerun accepts exactly the candidate's bytes. An
+/// edit to a file that run wrote, to one it did not reach, and to a managed
+/// block is a conflict each, and the rerun changes nothing.
+#[test]
+fn an_edit_after_a_stopped_upgrade_is_still_a_conflict() {
+    let fixture = older_instance(true);
+    let written = ".claude/skills/sdd-setup/SKILL.md";
+    let unreached = ".claude/skills/sdd-write-docs/SKILL.md";
+    let output = stopped_upgrade(&fixture, PACKAGE);
+    assert_eq!(output.status.code(), Some(73));
+    assert_ne!(fixture.read(written), "older\n", "the run wrote nothing");
+    assert_eq!(fixture.read(unreached), "older\n", "the run reached it");
+
+    fixture.write(written, &format!("{}edited\n", fixture.read(written)));
+    fixture.write(unreached, "edited\n");
+    let agents = fixture.read("AGENTS.md");
+    let line = "- Run `sdd verify` before handoff.";
+    assert!(agents.contains(line));
+    fixture.write("AGENTS.md", &agents.replace(line, "- Edited."));
+    let before = files(&fixture);
+
+    let output = fixture.upgrade().output().unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let report = String::from_utf8(output.stdout).unwrap();
+    let conflicts: Vec<&str> = report
+        .lines()
+        .filter(|line| line.starts_with("CONFLICT "))
+        .collect();
+    assert_eq!(
+        conflicts,
+        [
+            format!("CONFLICT locally edited managed file: {written}"),
+            format!("CONFLICT locally edited managed file: {unreached}"),
+            "CONFLICT locally edited managed block: AGENTS.md".to_string(),
+        ]
+    );
+    assert!(files(&fixture) == before, "the refused rerun wrote");
+}
